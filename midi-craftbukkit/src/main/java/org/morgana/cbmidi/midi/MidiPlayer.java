@@ -80,7 +80,6 @@ public class MidiPlayer {
         if (origin.distance(p.getLocation()) > 50)
             return;
 
-     //   p.sendMessage("Playing note " + note + " instrument " + instrument.name());
 
         p.playNote(origin, instrument.getType(), (byte)(note - 60 + 12));
     }

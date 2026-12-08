@@ -13,6 +13,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Vector;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -86,7 +88,7 @@ public class MidiPlugin extends JavaPlugin {
         }
     }
 
-    public static String[] getSongs()
+    public static List<String> getSongs()
     {
         Object[] files = new Object[]{};
 
@@ -96,10 +98,15 @@ public class MidiPlugin extends JavaPlugin {
             Instance.logger(Level.SEVERE, "Failed to read midi folder");
         }
 
-        String[] songs = new String[files.length];
+        Vector<String> songs = new Vector<String>();
 
-        for (int i = 0; i < files.length; i++) {
-            songs[i] = ((Path)files[i]).getFileName().toString().replace(".mid", "").replace(".MID", "");
+        for( Object f: files) {
+            String songName = ((Path)f).getFileName().toString();
+
+            if ( songName.length() < 5 || !songName.toLowerCase().contains(".mid"))
+                continue;
+
+            songs.add(songName.substring(0,songName.length()-4));
         }
 
         return songs;

@@ -53,7 +53,6 @@ public class MidiPlayExecutor implements CommandExecutor {
         p.disposeOnStopped = false;
         p.Start();
 
-        sender.sendMessage(p.midiReader.isPlaying() ? "Playing" : "Not playing");
         sender.sendMessage("Playing " + args[0] + "...");
         return true;
     }

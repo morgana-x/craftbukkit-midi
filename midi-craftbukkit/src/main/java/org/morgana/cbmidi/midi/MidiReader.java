@@ -202,8 +202,6 @@ public class MidiReader {
 
         double duration = t == Sequence.PPQ ? (60.0 / (bpm * r)) : 1.0 / (r * t);
 
-      //  MidiPlugin.Instance.logger(Level.INFO, "Duration: " + duration);
-
         nextTick = nextTick + ((long)(1000000000 * duration));
 
         step();

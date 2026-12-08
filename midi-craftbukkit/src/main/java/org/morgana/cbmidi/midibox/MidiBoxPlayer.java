@@ -14,12 +14,13 @@ public class MidiBoxPlayer {
     public static HashMap<Location, MidiBoxPlayer> MidiPlayerCache = new HashMap<Location, MidiBoxPlayer>();
     public static HashMap<Location, MidiBoxPlayer> MidiPlayerSignCache = new HashMap<Location, MidiBoxPlayer>();
 
-
     static Instant nextTick = Instant.now();
+
     public static void Tick()
     {
         if (Instant.now().isBefore(nextTick))
             return;
+
         nextTick = Instant.now().plusSeconds(60);
 
         Vector<MidiBoxPlayer> expired = new  Vector<MidiBoxPlayer>();
@@ -53,7 +54,7 @@ public class MidiBoxPlayer {
 
     private int selectedMidi;
 
-    private int relativeCursor;
+    private String currentSong = "";
 
     public MidiPlayer currentPlayer;
 
@@ -70,7 +71,14 @@ public class MidiBoxPlayer {
 
         if (isPlaying())
         {
+            String title = currentSong;
+            if (currentSong.length() > 12)
+                currentSong.substring(0, 12);
 
+            ((Sign)screen).setLine(0, "> " + currentSong + " <");
+            return;
         }
+
+
     }
 }
