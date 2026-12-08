@@ -50,7 +50,7 @@ public class MidiPlayExecutor implements CommandExecutor {
         sender.getWorld().getBlockAt(sender.getLocation()).setType(Material.NOTE_BLOCK);
 
         p.origin = sender.getLocation();
-        p.disposeOnStopped = false;
+        p.disposeOnStopped = true;
         p.Start();
 
         sender.sendMessage("Playing " + args[0] + "...");
