@@ -1,0 +1,9 @@
+main: org.author.template.ExamplePlugin
+version: ${version}
+name: ${mod_name} 
+author: ${mod_author} # Auto replaced with correct author from root gradle.properties
+website: ${mod_website}
+description: ${mod_description}
+# Comment out the load: if you don't want your plugin loading before the world
+# STARTUP is useful for registering custom entities
+load: STARTUP

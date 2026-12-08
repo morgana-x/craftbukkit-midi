@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_author}"
+  ],
+
+  "contact": {
+    "sources": "${mod_sources}",
+    "issues": "${mod_issues}"
+  },
+
+  "license": "MIT",
+  "icon": "assets/template/icon.png",
+
+  "environment": "*",
+  "entrypoints": {},
+  "mixins": [
+    "template.mixins.json"
+  ],
+
+  "depends": {
+    "minecraft": "1.0.0-beta.7.3"
+  }
+}

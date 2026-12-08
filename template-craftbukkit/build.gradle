@@ -1,0 +1,66 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '9.5.0'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly files("libs/craftbukkit-1060.jar")
+}
+
+tasks.shadowJar {
+    archiveClassifier.set('')
+    mergeServiceFiles()
+}
+
+tasks.build { dependsOn tasks.shadowJar }
+
+tasks.register('cleanShadowJar') {
+    group = 'shadow'
+    dependsOn 'clean', 'shadowJar'
+}
+
+def pluginsPath = 'INSERT_ABSOLUTE_PLUGINS_PATH' // Change this to your server's plugins folder
+
+tasks.register("deletePluginJar", Delete) {
+    group = 'shadow'
+    delete(files(pluginsPath + "${project.name}-${project.version}.jar"))
+}
+
+tasks.register('replacePluginJar', Copy) {
+    group = 'shadow'
+    from 'build/libs'
+    into pluginsPath
+    dependsOn 'clean', 'shadowJar', 'deletePluginJar'
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "mod_id", project.mod_id
+    inputs.property "mod_name", project.mod_name
+    inputs.property "mod_author", project.mod_author
+    inputs.property "mod_description", project.mod_description
+    inputs.property "mod_website", project.mod_website
+    inputs.property "mod_sources", project.mod_sources
+    inputs.property "mod_issues", project.mod_issues
+
+
+    filesMatching("plugin.yml") {
+        expand "version": project.version,
+                "mod_id": project.mod_id,
+                "mod_name": project.mod_name,
+                "mod_author": project.mod_author,
+                "mod_description": project.mod_description,
+                "mod_website": project.mod_website,
+                "mod_sources": project.mod_sources,
+                "mod_issues": project.mod_issues
+    }
+}
