@@ -1,10 +1,12 @@
 package org.morgana.cbmidi.commands;
 
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.NoteBlock;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.morgana.cbmidi.MidiManager;
 import org.morgana.cbmidi.MidiPlugin;
 import org.morgana.cbmidi.midi.MidiPlayer;
 
@@ -44,10 +46,14 @@ public class MidiPlayExecutor implements CommandExecutor {
             return false;
         }
 
-        p.playersOutput.add(sender);
-        p.disposeOnStopped = true;
+
+        sender.getWorld().getBlockAt(sender.getLocation()).setType(Material.NOTE_BLOCK);
+
+        p.origin = sender.getLocation();
+        p.disposeOnStopped = false;
         p.Start();
 
+        sender.sendMessage(p.midiReader.isPlaying() ? "Playing" : "Not playing");
         sender.sendMessage("Playing " + args[0] + "...");
         return true;
     }

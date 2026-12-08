@@ -1,4 +1,4 @@
-main: org.author.template.ExamplePlugin
+main: org.morgana.cbmidi.MidiPlugin
 version: ${version}
 name: ${mod_name} 
 author: ${mod_author} # Auto replaced with correct author from root gradle.properties

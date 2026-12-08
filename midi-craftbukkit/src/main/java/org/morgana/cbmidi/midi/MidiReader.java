@@ -1,17 +1,15 @@
 package org.morgana.cbmidi.midi;
 
-import com.sun.media.sound.StandardMidiFileReader;
+import org.morgana.cbmidi.MidiPlugin;
 
 import javax.sound.midi.*;
-import javax.sound.midi.spi.MidiFileReader;
 import javax.swing.event.EventListenerList;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URL;
-import java.nio.file.Files;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.logging.Level;
 
 
 public class MidiReader {
@@ -71,20 +69,12 @@ public class MidiReader {
         loadSequence(s);
     }
 
-
     public MidiReader(File f) throws InvalidMidiDataException, IOException {
-        MidiFileReader mr = new StandardMidiFileReader();
-        loadSequence(mr.getSequence(f));
+        loadSequence(MidiSystem.getSequence(f));
     }
 
     public MidiReader(InputStream s) throws InvalidMidiDataException, IOException {
-        MidiFileReader mr = new StandardMidiFileReader();
-        loadSequence(mr.getSequence(s));
-    }
-
-    public MidiReader(URL u) throws InvalidMidiDataException, IOException {
-        MidiFileReader mr = new StandardMidiFileReader();
-        loadSequence(mr.getSequence(u));
+        loadSequence(MidiSystem.getSequence(s));
     }
 
     public void Start()
@@ -106,57 +96,86 @@ public class MidiReader {
     public void Stop()
     {
         Pause();
+        for (Track track : sequence.getTracks()) {
+            events.put(track, 0);
+        }
         tick = 0;
-
+        nextTick = System.nanoTime();
+        lastClock = null;
     }
 
 
     Instant lastClock = null;
+
+
+    private void processEvent(MidiEvent e)
+    {
+        if (e.getMessage() instanceof ShortMessage) {
+            ShortMessage sm = (ShortMessage) e.getMessage();
+
+            int cmd = sm.getCommand();
+            if (cmd == ShortMessage.TIMING_CLOCK) {
+                if (lastClock == null) {
+                    lastClock = Instant.now();
+                } else {
+                    long time = Instant.now().toEpochMilli() - lastClock.toEpochMilli();
+
+                    if (time > 0)
+                        bpm = 60000.0 / (time * 24);
+
+                    MidiPlugin.Instance.logger(Level.INFO, "Updated BPM to " + bpm + " from " + bpm);
+                    lastClock = Instant.now();
+                }
+            }
+        }
+
+
+        // ChatGPT
+        if (e.getMessage() instanceof MetaMessage)
+        {
+            MetaMessage mm = (MetaMessage)e.getMessage();
+
+            if (mm.getType() == 0x51)
+            {
+                byte[] data = mm.getData();
+
+                int microsPerQuarter =
+                        ((data[0] & 0xFF) << 16) |
+                                ((data[1] & 0xFF) << 8) |
+                                (data[2] & 0xFF);
+
+                bpm = 60_000_000.0 / microsPerQuarter;
+            }
+        }
+
+        MidiMessageListener[] ls = listeners.getListeners(MidiMessageListener.class);
+        for (MidiMessageListener l : ls) {
+            l.played( new BukkitMidiMsg(e.getMessage()));
+        }
+    }
+
+
 
     private void step()
     {
         if (!playing)
             return;
 
+
         for (Track t : sequence.getTracks()) {
             int cEvent = events.get(t);
-            if (cEvent == t.size())
-                continue;
 
-            MidiEvent e = t.get(cEvent);
+            while (cEvent < t.size()) {
+                MidiEvent e = t.get(cEvent);
 
-            long eTick = e.getTick();
+                if (tick < e.getTick())
+                    break;
 
-            if (tick < eTick)
-                continue;
-
-            if (e.getMessage() instanceof ShortMessage)
-            {
-                ShortMessage sm = (ShortMessage)e.getMessage();
-
-                int cmd = sm.getCommand();
-                if (cmd == ShortMessage.TIMING_CLOCK)
-                {
-                   if (lastClock == null)
-                   {
-                       lastClock = Instant.now();
-                   }
-                   else
-                   {
-                       long milliseconds = Instant.now().toEpochMilli() - lastClock.toEpochMilli();
-                       bpm = (milliseconds / 24) * 60;
-                       lastClock = null;
-                   }
-                }
+                processEvent(e);
+                cEvent++;
             }
 
-
-            MidiMessageListener[] ls = listeners.getListeners(MidiMessageListener.class);
-            for (MidiMessageListener l : ls) {
-                l.played( new BukkitMidiMsg(e.getMessage()));
-            }
-
-            events.put(t, cEvent + 1);
+            events.put(t, cEvent);
         }
 
         tick = tick + 1;
@@ -170,11 +189,11 @@ public class MidiReader {
     }
 
 
-    Instant nextTick = Instant.now();
+    long nextTick = System.nanoTime();
 
     public void Tick()
     {
-        if (Instant.now().toEpochMilli() < nextTick.toEpochMilli())
+       if (System.nanoTime() < nextTick)
             return;
 
         float t = sequence.getDivisionType();
@@ -183,7 +202,9 @@ public class MidiReader {
 
         double duration = t == Sequence.PPQ ? (60.0 / (bpm * r)) : 1.0 / (r * t);
 
-        nextTick = Instant.now().plusMillis((long)(1000 * duration));
+      //  MidiPlugin.Instance.logger(Level.INFO, "Duration: " + duration);
+
+        nextTick = nextTick + ((long)(1000000000 * duration));
 
         step();
     }

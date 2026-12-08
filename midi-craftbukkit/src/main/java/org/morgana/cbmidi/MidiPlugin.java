@@ -6,19 +6,25 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.morgana.cbmidi.commands.MidiListExecutor;
 import org.morgana.cbmidi.commands.MidiPlayExecutor;
-import org.morgana.cbmidi.listeners.InteractListener;
+import org.morgana.cbmidi.listeners.BlockBreakListener;
+import org.morgana.cbmidi.listeners.PlayerInteractListener;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 public class MidiPlugin extends JavaPlugin {
 
     public static MidiPlugin Instance;
 
-    int scheduleTaskId = -1;
 
+    ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
     public MidiManager midiManager;
 
@@ -32,11 +38,22 @@ public class MidiPlugin extends JavaPlugin {
 
         Instance = this;
 
+
+        if (!Files.isDirectory(getDataFolder().toPath())) {
+            try {
+                Files.createDirectory(getDataFolder().toPath());
+            } catch (IOException e) {
+                logger(Level.WARNING, "Failed to create data folder at " + getMidiFolder());
+                logger(Level.WARNING, e.toString());
+            }
+        }
+
         if (!Files.isDirectory(getMidiFolder())) {
             try {
                 Files.createDirectory(getMidiFolder());
             } catch (IOException e) {
                 logger(Level.WARNING, "Failed to create midi folder at " + getMidiFolder());
+                logger(Level.WARNING, e.toString());
             }
         }
 
@@ -44,9 +61,10 @@ public class MidiPlugin extends JavaPlugin {
 
         PluginManager m = getServer().getPluginManager();
 
-        m.registerEvent(Event.Type.PLAYER_INTERACT, new InteractListener(this), Event.Priority.Normal, this);
+        m.registerEvent(Event.Type.PLAYER_INTERACT, new PlayerInteractListener(this), Event.Priority.Normal, this);
+        m.registerEvent(Event.Type.BLOCK_BREAK, new BlockBreakListener(), Event.Priority.Lowest, this);
 
-        scheduleTaskId = getServer().getScheduler().scheduleSyncRepeatingTask(this, this::Tick, 0, 1 );
+        scheduler.scheduleAtFixedRate(this::Tick, 0, 1, TimeUnit.MILLISECONDS);
 
         getCommand("listmidi").setExecutor(new MidiListExecutor());
         getCommand("playmidi").setExecutor(new MidiPlayExecutor());
@@ -54,9 +72,7 @@ public class MidiPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-
-        if (scheduleTaskId != -1)
-            getServer().getScheduler().cancelTask(scheduleTaskId);
+        scheduler.close();
     }
 
     public void Tick()
@@ -68,6 +84,25 @@ public class MidiPlugin extends JavaPlugin {
         {
             logger(Level.SEVERE, e.toString());
         }
+    }
+
+    public static String[] getSongs()
+    {
+        Object[] files = new Object[]{};
+
+        try {
+            files = Files.list(MidiPlugin.Instance.getMidiFolder()).toArray();
+        } catch (IOException e) {
+            Instance.logger(Level.SEVERE, "Failed to read midi folder");
+        }
+
+        String[] songs = new String[files.length];
+
+        for (int i = 0; i < files.length; i++) {
+            songs[i] = ((Path)files[i]).getFileName().toString().replace(".mid", "").replace(".MID", "");
+        }
+
+        return songs;
     }
 
     public void logger(Level level, String message) {

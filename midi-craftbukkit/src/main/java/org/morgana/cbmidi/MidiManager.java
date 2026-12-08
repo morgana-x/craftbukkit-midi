@@ -1,7 +1,6 @@
 package org.morgana.cbmidi;
 
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.morgana.cbmidi.midi.MidiPlayer;
 import org.morgana.cbmidi.midi.MidiReader;
 
@@ -32,7 +31,7 @@ public class MidiManager {
         MidiReader r = new MidiReader(s);
         MidiPlayer p = new MidiPlayer(r);
 
-        p.SetOrigin(l.getWorld(), l);
+        p.SetOrigin(l);
         addPlayer(p);
 
         return p;
@@ -45,11 +44,32 @@ public class MidiManager {
         midiFolderPath = Files.exists(midiFolderPath) ? midiFolderPath : Paths.get(midiFolderPath.toString() + ".mid");
 
         r = new MidiReader(new File(midiFolderPath.toString()));
-        return new MidiPlayer(r);
+
+        MidiPlayer p = new MidiPlayer(r);
+
+        addPlayer(p);
+        return p;
+    }
+
+    public MidiPlayer getMidiPlayerAtLocation(Location l)
+    {
+        for (MidiPlayer p: midiPlayers) {
+            if (p.origin == l)
+                return p;
+        }
+
+        return null;
     }
 
     public MidiPlayer addPlayer(MidiPlayer p)
     {
+        MidiPlayer old = getMidiPlayerAtLocation(p.origin);
+        if (old != null)
+        {
+            old.Stop();
+            old.dispose = true;
+        }
+
         midiPlayers.add(p);
         return p;
     }
@@ -70,6 +90,19 @@ public class MidiManager {
         Vector<MidiPlayer> toDispose = new Vector<>();
 
         for (MidiPlayer p: midiPlayers) {
+
+            if (p.dispose) {
+                toDispose.add(p);
+                continue;
+            }
+
+            if ((p.origin.getWorld().getBlockAt(p.origin).isEmpty()) ||
+                    (!p.isPlaying() && !p.isLooped() && p.disposeOnStopped && p.started))
+            {
+                p.dispose = true;
+                continue;
+            }
+
             try {
                 p.Tick();
             }
@@ -78,12 +111,6 @@ public class MidiManager {
                 p.dispose = true;
                 plugin.logger(Level.SEVERE, "ERROR PLAYING MIDI PLAYER \n" + e.toString());
             }
-
-            if (!p.Playing() && !p.isLooped() && p.disposeOnStopped && p.started)
-                p.dispose = true;
-
-            if (p.dispose)
-                toDispose.add(p);
         }
 
         for (MidiPlayer p: toDispose)
