@@ -13,8 +13,7 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'TameableZombies'
+rootProject.name = 'CraftBukkitMidi'
 
-include 'template-babric'
-include 'template-craftbukkit'
+include 'midi-craftbukkit'
 

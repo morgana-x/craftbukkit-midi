@@ -1,0 +1,95 @@
+package org.morgana.cbmidi;
+
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.morgana.cbmidi.midi.MidiPlayer;
+import org.morgana.cbmidi.midi.MidiReader;
+
+import javax.sound.midi.InvalidMidiDataException;
+import javax.sound.midi.Sequence;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Vector;
+import java.util.logging.Level;
+
+public class MidiManager {
+
+    MidiPlugin plugin;
+
+    public MidiManager(MidiPlugin p)
+    {
+        plugin = p;
+    }
+
+    public static List<MidiPlayer> midiPlayers = new Vector<MidiPlayer>();
+
+    public MidiPlayer createPlayer(Location l, Sequence s)
+    {
+        MidiReader r = new MidiReader(s);
+        MidiPlayer p = new MidiPlayer(r);
+
+        p.SetOrigin(l.getWorld(), l);
+        addPlayer(p);
+
+        return p;
+    }
+
+    public MidiPlayer createPlayer(String filePath) throws InvalidMidiDataException, IOException {
+        MidiReader r = null;
+
+        Path midiFolderPath = MidiPlugin.Instance.getMidiFolder().resolve(filePath);
+        midiFolderPath = Files.exists(midiFolderPath) ? midiFolderPath : Paths.get(midiFolderPath.toString() + ".mid");
+
+        r = new MidiReader(new File(midiFolderPath.toString()));
+        return new MidiPlayer(r);
+    }
+
+    public MidiPlayer addPlayer(MidiPlayer p)
+    {
+        midiPlayers.add(p);
+        return p;
+    }
+
+    public void removePlayer(MidiPlayer p)
+    {
+        p.Stop();
+        midiPlayers.remove(p);
+    }
+
+    public void playPlayer(MidiPlayer p)
+    {
+        p.Play();
+    }
+
+    public void tick()
+    {
+        Vector<MidiPlayer> toDispose = new Vector<>();
+
+        for (MidiPlayer p: midiPlayers) {
+            try {
+                p.Tick();
+            }
+            catch (Exception e)
+            {
+                p.dispose = true;
+                plugin.logger(Level.SEVERE, "ERROR PLAYING MIDI PLAYER \n" + e.toString());
+            }
+
+            if (!p.Playing() && !p.isLooped() && p.disposeOnStopped && p.started)
+                p.dispose = true;
+
+            if (p.dispose)
+                toDispose.add(p);
+        }
+
+        for (MidiPlayer p: toDispose)
+        {
+            if (p.dispose)
+                removePlayer(p);
+        }
+    }
+}
