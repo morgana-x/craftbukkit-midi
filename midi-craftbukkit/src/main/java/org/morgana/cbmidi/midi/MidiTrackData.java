@@ -10,6 +10,7 @@ public class MidiTrackData {
 
     public int EventIndex = 0;
 
+    public byte Volume = 127;
 
     public MidiTrackData()
     {

@@ -29,14 +29,31 @@ public class MidiReader {
 
     private EventListenerList listeners = new EventListenerList();
 
-    public void addMidiEventListener(MidiMessageListener l)
+    public void registerMidiMessageEvent(MidiMessageListener l)
     {
         listeners.add(MidiMessageListener.class, l);
     }
-
-    public void removeMidiEventListener(MidiMessageListener l)
+    public void unregisterMidiMessageEvent(MidiMessageListener l)
     {
         listeners.remove(MidiMessageListener.class, l);
+    }
+
+    public void registerStoppedEvent(MidiStopListener l)
+    {
+        listeners.add(MidiStopListener.class, l);
+    }
+    public void unregisterStopppedEvent(MidiStopListener l)
+    {
+        listeners.remove(MidiStopListener.class, l);
+    }
+
+    public void registerPlayedEvent(MidiPlayListener l)
+    {
+        listeners.add(MidiPlayListener.class, l);
+    }
+    public void unregisterPlayedEvent(MidiPlayListener l)
+    {
+        listeners.remove(MidiPlayListener.class, l);
     }
 
     public boolean isPlaying() {
@@ -189,6 +206,9 @@ public class MidiReader {
     public void Play()
     {
         playing = true;
+        for (MidiPlayListener l : listeners.getListeners(MidiPlayListener.class)) {
+            l.played();
+        }
     }
 
     public void Pause()
@@ -205,13 +225,17 @@ public class MidiReader {
         tick = 0;
         nextTick = System.nanoTime();
         lastClock = null;
+
+        for (MidiStopListener l : listeners.getListeners(MidiStopListener.class)) {
+            l.stopped();
+        }
     }
 
 
     Instant lastClock = null;
 
 
-    private void processEvent(MidiEvent e, MidiTrackData trackData)
+    private void processEvent(MidiEvent e, Track track, MidiTrackData trackData)
     {
         if (e.getMessage() instanceof ShortMessage) {
             ShortMessage sm = (ShortMessage) e.getMessage();
@@ -237,6 +261,14 @@ public class MidiReader {
                     break;
                 case ShortMessage.PROGRAM_CHANGE:
                     trackData.Instrument = getInstrument(d1, ch);
+                    break;
+                case ShortMessage.CONTROL_CHANGE:
+                    if (d1 == 0x07)
+                        trackData.Volume = (byte)d2;
+                    break;
+                case ShortMessage.NOTE_ON:
+                    if (trackData.Volume == 0) // skip muted
+                        return;
                     break;
             }
         }
@@ -287,7 +319,8 @@ public class MidiReader {
                 if (tick < e.getTick())
                     break;
 
-                processEvent(e, trackMeta);
+                processEvent(e, t, trackMeta);
+
                 trackMeta.EventIndex++;
             }
         }

@@ -8,14 +8,13 @@ import org.morgana.cbmidi.commands.MidiListExecutor;
 import org.morgana.cbmidi.commands.MidiPlayExecutor;
 import org.morgana.cbmidi.listeners.BlockBreakListener;
 import org.morgana.cbmidi.listeners.PlayerInteractListener;
+import org.morgana.cbmidi.midi.MidiManager;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Vector;
-import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;

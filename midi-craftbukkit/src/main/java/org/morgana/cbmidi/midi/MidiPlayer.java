@@ -51,24 +51,15 @@ public class MidiPlayer {
         midiReader = r;
         this.origin = origin;
 
-        r.addMidiEventListener(new MidiMessageListener() {
+        r.registerMidiMessageEvent(new MidiMessageListener() {
             @Override
             public void played(BukkitMidiMsg m) {
                 if ( m.message instanceof ShortMessage)
                 {
                     ShortMessage sm = (ShortMessage)m.message;
 
-                    switch(sm.getCommand())
-                    {
-                        case ShortMessage.NOTE_ON:
-                        {
-                            playNote(m.instrument, sm.getData1(), sm.getData2());
-                        }
-
-                        case ShortMessage.NOTE_OFF:
-                        {
-
-                        }
+                    if (sm.getCommand() == ShortMessage.NOTE_ON) {
+                        playNote(m.instrument, sm.getData1(), sm.getData2());
                     }
                 }
             }
@@ -81,7 +72,6 @@ public class MidiPlayer {
     {
         if (origin.distance(p.getLocation()) > 50)
             return;
-
 
         p.playNote(origin, instrument.getType(), (byte)(note - 60 + 12));
     }

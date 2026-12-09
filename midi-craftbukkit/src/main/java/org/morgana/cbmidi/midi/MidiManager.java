@@ -1,6 +1,7 @@
-package org.morgana.cbmidi;
+package org.morgana.cbmidi.midi;
 
 import org.bukkit.Location;
+import org.morgana.cbmidi.MidiPlugin;
 import org.morgana.cbmidi.midi.MidiPlayer;
 import org.morgana.cbmidi.midi.MidiReader;
 
