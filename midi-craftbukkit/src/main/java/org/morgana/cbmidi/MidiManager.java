@@ -28,12 +28,10 @@ public class MidiManager {
 
     public MidiPlayer createPlayer(Location l, Sequence s)
     {
-        MidiReader r = new MidiReader(s);
-        MidiPlayer p = new MidiPlayer(r);
-
+        MidiPlayer p = new MidiPlayer(new MidiReader(s));
         p.SetOrigin(l);
-        addPlayer(p);
 
+        addPlayer(p);
         return p;
     }
 
