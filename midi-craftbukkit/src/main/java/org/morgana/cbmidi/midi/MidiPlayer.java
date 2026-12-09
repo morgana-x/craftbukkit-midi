@@ -46,9 +46,11 @@ public class MidiPlayer {
         midiReader.Tick();
     }
 
-    public MidiPlayer(MidiReader r)
+    public MidiPlayer(MidiReader r, Location origin)
     {
         midiReader = r;
+        this.origin = origin;
+
         r.addMidiEventListener(new MidiMessageListener() {
             @Override
             public void played(BukkitMidiMsg m) {

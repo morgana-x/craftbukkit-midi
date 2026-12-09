@@ -1,8 +1,7 @@
 package org.morgana.cbmidi.commands;
 
+import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.block.Block;
-import org.bukkit.block.NoteBlock;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -32,8 +31,10 @@ public class MidiPlayExecutor implements CommandExecutor {
 
         MidiPlayer p = null;
 
+        Location pos = sender.getLocation();
+
         try {
-            p = MidiPlugin.Instance.midiManager.createPlayer(args[0]);
+            p = MidiPlugin.Instance.midiManager.createPlayer(pos, args[0]);
         }
         catch (IOException ioe)
         {

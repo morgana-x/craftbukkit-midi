@@ -28,14 +28,13 @@ public class MidiManager {
 
     public MidiPlayer createPlayer(Location l, Sequence s)
     {
-        MidiPlayer p = new MidiPlayer(new MidiReader(s));
-        p.SetOrigin(l);
+        MidiPlayer p = new MidiPlayer(new MidiReader(s), l);
 
         addPlayer(p);
         return p;
     }
 
-    public MidiPlayer createPlayer(String filePath) throws InvalidMidiDataException, IOException {
+    public MidiPlayer createPlayer(Location l, String filePath) throws InvalidMidiDataException, IOException {
         MidiReader r = null;
 
         Path midiFolderPath = MidiPlugin.Instance.getMidiFolder().resolve(filePath);
@@ -43,7 +42,7 @@ public class MidiManager {
 
         r = new MidiReader(new File(midiFolderPath.toString()));
 
-        MidiPlayer p = new MidiPlayer(r);
+        MidiPlayer p = new MidiPlayer(r, l);
 
         addPlayer(p);
         return p;
