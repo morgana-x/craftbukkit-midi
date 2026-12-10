@@ -230,7 +230,7 @@ public class MidiBox {
             screen[i] = screen[i] != null ?  screen[i].substring(0, Math.min(screen[i].length(), 15)) : "";
 
         scrollTicks++;
-        if (scrollTicks >= 15)
+        if (scrollTicks >= 64)
             scrollTicks = 0;
 
         Packet signPacket = new Packet130UpdateSign(l.getBlockX(), l.getBlockY(), l.getBlockZ(), screen);
@@ -291,6 +291,7 @@ public class MidiBox {
                 currentPath = path;
 
             setCursorPos(0, 0);
+            scrollTicks = 0;
             return;
         }
 
@@ -308,6 +309,8 @@ public class MidiBox {
             currentPlayer = MidiPlugin.Instance.midiManager.createPlayer(block.getLocation(), path);
             currentPlayer.disposeOnStopped = true;
             currentPlayer.Start();
+
+            scrollTicks = 0;
 
         } catch (Exception e) {
             MidiPlugin.Instance.logger(Level.SEVERE, "ERROR LOADING SONG " + e.toString());
