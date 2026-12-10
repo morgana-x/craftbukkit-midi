@@ -6,13 +6,9 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Sign;
-import org.bukkit.material.Directional;
-import org.morgana.cbmidi.MidiPlugin;
 
-import java.time.Instant;
 import java.util.HashMap;
 import java.util.Vector;
-import java.util.logging.Level;
 
 public class MidiBoxManager {
     public static HashMap<Location, MidiBox> MidiPlayerCache = new HashMap<Location, MidiBox>();
@@ -51,7 +47,7 @@ public class MidiBoxManager {
         MidiPlayerSignCache.remove(b.cachedSignLocation);
     }
 
-    public MidiBox getMidiBoxatLocation(Location l)
+    public MidiBox getCachedMidiBoxatLocation(Location l)
     {
         Block b = l.getWorld().getBlockAt(l);
         if (b.getType() == Material.WALL_SIGN && MidiPlayerSignCache.containsKey(l))
@@ -65,7 +61,7 @@ public class MidiBoxManager {
 
     public MidiBox getOrCreateExistingMidiBox(Location l)
     {
-        MidiBox box = getMidiBoxatLocation(l);
+        MidiBox box = getCachedMidiBoxatLocation(l);
         if (box != null)
             return box;
 
@@ -77,7 +73,6 @@ public class MidiBoxManager {
 
         if (noteBlock == null)
             return null;
-
 
         box = new MidiBox(noteBlock);
 

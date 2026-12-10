@@ -17,7 +17,7 @@ public class BlockBreakListener extends BlockListener {
             player.dispose = true;
         }
 
-        MidiBox box = MidiPlugin.Instance.midiBoxManager.getMidiBoxatLocation(event.getBlock().getLocation());
+        MidiBox box = MidiPlugin.Instance.midiBoxManager.getCachedMidiBoxatLocation(event.getBlock().getLocation());
         if (box != null)
             box.expired = true;
     }

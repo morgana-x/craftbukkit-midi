@@ -8,6 +8,7 @@ import org.bukkit.event.player.PlayerListener;
 import org.bukkit.inventory.ItemStack;
 import org.morgana.cbmidi.MidiPlugin;
 import org.morgana.cbmidi.midibox.MidiBox;
+import org.morgana.cbmidi.midibox.MidiBoxManager;
 
 public class PlayerInteractListener extends PlayerListener {
 
@@ -29,9 +30,20 @@ public class PlayerInteractListener extends PlayerListener {
         if (clickedBlock == null || clickedBlock.isEmpty())
             return;
 
-        MidiBox midiBox = MidiPlugin.Instance.midiBoxManager.getOrCreateExistingMidiBox(clickedBlock.getLocation());
+
+        MidiBox midiBox;
+
+        MidiBoxManager manager = MidiPlugin.Instance.midiBoxManager;
+
+        boolean initialised = MidiPlugin.Instance.midiBoxManager.getCachedMidiBoxatLocation(clickedBlock.getLocation()) != null;
+
+        midiBox = manager.getOrCreateExistingMidiBox(clickedBlock.getLocation());
+
         if (midiBox != null)
         {
+            if (!initialised) // dont want to accidentally start playing a song when waking up player
+                return;
+
             if (event.getAction() == Action.LEFT_CLICK_BLOCK)
                 midiBox.LeftClick(event.getPlayer());
             else
