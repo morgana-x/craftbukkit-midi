@@ -27,7 +27,7 @@ public class MidiPluginConfig extends Configuration {
         generateConfigOption("settings.midibox.createitem.info", "Item that you right click a note block with to make a midi mbox");
 
         generateConfigOption("settings.midibox.dropitem.value", true);
-        generateConfigOption("settings.midibox.dropitem.info", "Drop the item used to make the box");
+        generateConfigOption("settings.midibox.dropitem.info", "Drop the item used to make the box on destruction");
 
         generateConfigOption("settings.midibox.inactivetime.value", 300000);
         generateConfigOption("settings.midibox.inactivetime.info", "Amount of milliseconds of inactivity (no input or song currently playing) before the player is unloaded from cache");
