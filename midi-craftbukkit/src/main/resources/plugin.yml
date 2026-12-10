@@ -6,10 +6,17 @@ website: ${mod_website}
 description: ${mod_description}
 # Comment out the load: if you don't want your plugin loading before the world
 # STARTUP is useful for registering custom entities
-load: STARTUP
+#load: STARTUP
 
 commands:
   playmidi:
     description: "Plays a midi file"
+    permission: "MidiAdmin"
   listmidi:
     description: "Lists midi files in the midi folder"
+    permission: "MidiAdmin"
+
+permissions:
+  MidiAdmin:
+    description: "Midi admin stuff"
+    default: op
