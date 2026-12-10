@@ -88,6 +88,8 @@ public class MidiBoxManager {
         if (signFace.ordinal() > 3)
             return null;
 
+        //b.setData((byte)164);
+
         Block signBlock = b.getRelative(signFace);
         signBlock.setType(Material.WALL_SIGN);
 

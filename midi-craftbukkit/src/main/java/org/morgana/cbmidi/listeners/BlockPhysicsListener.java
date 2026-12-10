@@ -4,7 +4,6 @@ package org.morgana.cbmidi.listeners;
 import org.bukkit.block.Block;
 import org.bukkit.event.block.BlockListener;
 import org.bukkit.event.block.BlockPhysicsEvent;
-import org.morgana.cbmidi.MidiPlugin;
 import org.morgana.cbmidi.midibox.MidiBox;
 
 public class BlockPhysicsListener extends BlockListener {

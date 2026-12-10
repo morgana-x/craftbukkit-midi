@@ -75,7 +75,6 @@ public class MidiBox {
         });
     }
 
-
     int cursorPos = 0;
     int subCursorPos = 0;
 
@@ -295,16 +294,17 @@ public class MidiBox {
         if (block.getType() != Material.NOTE_BLOCK)
             return false;
 
+        /*if ( false && block.getData() != (byte)164) {
+            return false;
+        }*/
+
         Block s = getSign(block);
 
         if (s == null)
             return false;
 
-
         if (!(s.getState() instanceof Sign))
             return false;
-
-        MidiPlugin.Instance.logger(Level.INFO, " Sign 2 " + ((Sign)s.getState()).getLine(0).trim());
 
         if (!((Sign)s.getState()).getLine(0).trim().equals(MidiBoxIdentifier))
             return false;
@@ -314,7 +314,7 @@ public class MidiBox {
 
     static boolean isSign(Block b)
     {
-        return b.getType() == Material.WALL_SIGN || b.getType() == Material.SIGN || b.getType() == Material.SIGN_POST;
+        return  (b.getState() instanceof Sign);
     }
 
     public static Block getNoteBlockFromSign(Block block)
@@ -337,7 +337,20 @@ public class MidiBox {
         for (int i = 0; i < 4; i++)
         {
             Block b = block.getRelative(BlockFace.values()[i]);
-            if (isSign(b))
+            if (!isSign(b))
+                continue;
+
+            Sign state = (Sign)(b.getState());
+
+            org.bukkit.material.Sign signData = (org.bukkit.material.Sign)state.getData();
+
+            if (!signData.isWallSign())
+                continue;
+
+            if (signData.getAttachedFace() == null)
+                continue;
+
+            if (b.getRelative(signData.getAttachedFace()) == block)
                 return b;
         }
 
@@ -356,6 +369,5 @@ public class MidiBox {
 
         return getSign(block);
     }
-
 
 }
