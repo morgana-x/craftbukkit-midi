@@ -29,6 +29,9 @@ public class MidiPluginConfig extends Configuration {
         generateConfigOption("settings.midibox.dropitem.value", true);
         generateConfigOption("settings.midibox.dropitem.info", "Drop the item used to make the box");
 
+        generateConfigOption("settings.midibox.inactivetime.value", 300000);
+        generateConfigOption("settings.midibox.inactivetime.info", "Amount of milliseconds of inactivity (no input or song currently playing) before the player is unloaded from cache");
+
     }
 
     public void generateConfigOption(String key, Object defaultValue) {

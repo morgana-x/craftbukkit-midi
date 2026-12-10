@@ -7,9 +7,11 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.NoteBlock;
 import org.bukkit.block.Sign;
+import org.morgana.cbmidi.MidiPlugin;
 
 import java.util.HashMap;
 import java.util.Vector;
+import java.util.logging.Level;
 
 public class MidiBoxManager {
     public static HashMap<Location, MidiBox> MidiPlayerCache = new HashMap<Location, MidiBox>();
@@ -46,6 +48,8 @@ public class MidiBoxManager {
     {
         MidiPlayerCache.remove(b.block.getLocation());
         MidiPlayerSignCache.remove(b.cachedSignLocation);
+
+        System.out.println("Removed cached midiplayer");
     }
 
     public MidiBox getCachedMidiBoxatLocation(Location l)

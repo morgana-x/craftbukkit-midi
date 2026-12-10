@@ -171,13 +171,14 @@ public class MidiBox {
     }
 
     public boolean expired = false;
+
     boolean hasExpired()
     {
-        return expired || (Duration.between(Instant.now(), lastUsed).getSeconds() > 600 &&
-                        (currentPlayer != null && !currentPlayer.isPlaying()));
+        return expired || ( System.currentTimeMillis() - lastUsed > MidiPlugin.Instance.config.getConfigInteger("settings.midibox.inactivetime.value") &&
+                        (currentPlayer == null || (!currentPlayer.isPlaying() && !currentPlayer.justPaused())));
     }
 
-    private Instant lastUsed = Instant.now();
+    private long lastUsed = System.currentTimeMillis();
 
     public void updateScreen()
     {
@@ -222,6 +223,8 @@ public class MidiBox {
 
     public void RightClick(Player p)
     {
+        lastUsed = System.currentTimeMillis();
+
         if (Playing()) {
             playerCursorPos = playerCursorPos + 1;
             if (playerCursorPos >= buttons.size())
@@ -250,6 +253,8 @@ public class MidiBox {
 
     public void LeftClick(Player p)
     {
+        lastUsed = System.currentTimeMillis();
+
         if (Playing())
         {
             buttons.get(playerCursorPos).Callback(p);
