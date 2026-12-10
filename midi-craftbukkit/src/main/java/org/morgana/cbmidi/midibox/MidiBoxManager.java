@@ -43,14 +43,12 @@ public class MidiBoxManager {
     {
         MidiPlayerCache.put(b.block.getLocation(), b);
         MidiPlayerSignCache.put(b.cachedSignLocation, b);
-        MidiPlugin.Instance.logger(Level.INFO, "Added box to cache");
     }
 
     public void removeBox(MidiBox b)
     {
         MidiPlayerCache.remove(b.block.getLocation());
         MidiPlayerSignCache.remove(b.cachedSignLocation);
-        MidiPlugin.Instance.logger(Level.INFO, "Removed box from cache");
     }
 
     public MidiBox getMidiBoxatLocation(Location l)
@@ -76,7 +74,7 @@ public class MidiBoxManager {
             return null;
 
         Block noteBlock = ((block.getType() == Material.NOTE_BLOCK ) ? block : MidiBox.getNoteBlockFromSign(block));
-        MidiPlugin.Instance.logger(Level.INFO, "Found note = " + (noteBlock == null ? "NULL" : "not nUll"));
+
         if (noteBlock == null)
             return null;
 
@@ -97,9 +95,17 @@ public class MidiBoxManager {
 
         Block signBlock = b.getRelative(signFace);
         signBlock.setType(Material.WALL_SIGN);
-        ((Directional)signBlock.getState().getData()).setFacingDirection(signFace.getOppositeFace());
-        ((Sign)(signBlock.getState())).setLine(0, MidiBox.MidiBoxIdentifier);
-        ((Sign)(signBlock.getState())).setLine(2, ChatColor.GREEN + "Click 2 Start!");
+
+        Sign state = (Sign)(signBlock.getState());
+
+        org.bukkit.material.Sign data = (org.bukkit.material.Sign)state.getData();
+        data.setFacingDirection(signFace);
+        state.setData(data);
+
+        state.setLine(0, MidiBox.MidiBoxIdentifier);
+        state.setLine(2, ChatColor.GREEN + "Click 2 Start!");
+
+        state.update();
 
         return getOrCreateExistingMidiBox(b.getLocation());
     }

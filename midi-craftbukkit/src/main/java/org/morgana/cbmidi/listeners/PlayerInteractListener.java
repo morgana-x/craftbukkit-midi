@@ -45,8 +45,12 @@ public class PlayerInteractListener extends PlayerListener {
 
         if (clickedBlock.getType() == Material.NOTE_BLOCK && event.getAction() == Action.RIGHT_CLICK_BLOCK)
         {
-            if (stack.getType() == Material.DIAMOND)
+            if (stack.getType() == Material.DIAMOND && stack.getAmount() > 0) {
+
                 MidiPlugin.Instance.midiBoxManager.createMidiBox(clickedBlock, event.getBlockFace());
+
+                stack.setAmount(stack.getAmount() - 1);
+            }
         }
 
         // todo aerufheaifvfkaWSegfvu
