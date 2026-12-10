@@ -122,11 +122,6 @@ public class MidiBox {
 
     String[] genScreen()
     {
-        scrollTicks++;
-        if (scrollTicks >= 15)
-            scrollTicks = 0;
-
-
         String[] result = new String[4];
 
         result[0] = ChatColor.AQUA + "MidiBox";
@@ -212,6 +207,10 @@ public class MidiBox {
         String[] screen = genScreen();
         for (int i = 0; i < 4; i++)
             screen[i] = screen[i] != null ?  screen[i].substring(0, Math.min(screen[i].length(), 15)) : "";
+
+        scrollTicks++;
+        if (scrollTicks >= 15)
+            scrollTicks = 0;
 
         Packet signPacket = new Packet130UpdateSign(l.getBlockX(), l.getBlockY(), l.getBlockZ(), screen);
 
