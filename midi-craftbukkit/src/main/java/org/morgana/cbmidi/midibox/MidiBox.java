@@ -66,7 +66,7 @@ public class MidiBox {
             }
         });
 
-        buttons.add(new MidiBoxButton(("#")){
+        buttons.add(new MidiBoxButton(("x")){
             @Override
             public void Callback(Player p)
             {
@@ -307,7 +307,9 @@ public class MidiBox {
         if (!(s.getState() instanceof Sign))
             return false;
 
-        if (!((Sign)s.getState()).getLine(0).trim().equals(MidiBoxIdentifier))
+        Sign signState = (Sign)s.getState();
+
+        if (!signState.getLine(0).trim().equals(MidiBoxIdentifier))
             return false;
 
         return true;

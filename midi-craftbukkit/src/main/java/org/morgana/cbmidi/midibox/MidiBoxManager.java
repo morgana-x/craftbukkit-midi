@@ -103,7 +103,9 @@ public class MidiBoxManager {
 
         org.bukkit.material.Sign data = (org.bukkit.material.Sign)state.getData();
         data.setFacingDirection(signFace);
+
         state.setData(data);
+
 
         state.setLine(0, MidiBox.MidiBoxIdentifier);
         state.setLine(2, ChatColor.GREEN + "Click 2 Start!");
