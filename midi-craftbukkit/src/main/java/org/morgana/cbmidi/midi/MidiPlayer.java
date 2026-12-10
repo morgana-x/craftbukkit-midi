@@ -24,11 +24,18 @@ public class MidiPlayer {
 
     public boolean isPlaying() { return midiReader.isPlaying();}
 
+    public boolean justPaused() { return midiReader.paused;}
+
     public void Start() { started = true; midiReader.Start();}
 
-    public void Play() { started = true;  midiReader.Play();}
+    public void Play() {
+        if (!started)
+            Start();
+        else
+            midiReader.Play();
+    }
 
-    public void Pause() { midiReader.Play();}
+    public void Pause() { midiReader.Pause();}
 
     public void Stop() { midiReader.Stop();}
 

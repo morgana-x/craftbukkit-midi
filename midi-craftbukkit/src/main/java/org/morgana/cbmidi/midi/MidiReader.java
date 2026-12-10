@@ -184,6 +184,8 @@ public class MidiReader {
         }
     }
 
+    public boolean paused = false;
+
     public MidiReader(Sequence s)
     {
         loadSequence(s);
@@ -206,6 +208,8 @@ public class MidiReader {
     public void Play()
     {
         playing = true;
+        paused = false;
+
         for (MidiPlayListener l : listeners.getListeners(MidiPlayListener.class)) {
             l.played();
         }
@@ -214,11 +218,13 @@ public class MidiReader {
     public void Pause()
     {
         playing = false;
+        paused = true;
     }
 
     public void Stop()
     {
         Pause();
+        paused = false;
         for (Track track : sequence.getTracks()) {
             events.put(track, new MidiTrackData());
         }

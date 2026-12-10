@@ -4,7 +4,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockListener;
 import org.morgana.cbmidi.MidiPlugin;
 import org.morgana.cbmidi.midi.MidiPlayer;
-import org.morgana.cbmidi.midibox.MidiBoxPlayer;
+import org.morgana.cbmidi.midibox.MidiBox;
 
 public class BlockBreakListener extends BlockListener {
     public void onBlockBreak(BlockBreakEvent event) {
@@ -17,6 +17,8 @@ public class BlockBreakListener extends BlockListener {
             player.dispose = true;
         }
 
-        // Todo midiboxplayer dispose
+        MidiBox box = MidiPlugin.Instance.midiBoxManager.getMidiBoxatLocation(event.getBlock().getLocation());
+        if (box != null)
+            box.expired = true;
     }
 }

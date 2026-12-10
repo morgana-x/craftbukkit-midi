@@ -1,0 +1,362 @@
+package org.morgana.cbmidi.midibox;
+
+import net.minecraft.server.Packet;
+import net.minecraft.server.Packet130UpdateSign;
+import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.Sign;
+import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.entity.Player;
+import org.morgana.cbmidi.MidiPlugin;
+import org.morgana.cbmidi.midi.MidiPlayer;
+
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Vector;
+import java.util.logging.Level;
+
+public class MidiBox {
+
+    public static final String MidiBoxIdentifier = ChatColor.AQUA + "[MIDI]";
+
+    public Block block;
+    public MidiPlayer currentPlayer;
+
+    public Location cachedSignLocation;
+
+    public String currentSongTitle = "";
+
+    Vector<MidiBoxButton> buttons = new Vector<MidiBoxButton>();
+
+    public boolean Playing() {
+        return currentPlayer != null && (currentPlayer.isPlaying() || currentPlayer.justPaused());
+    }
+
+    public MidiBox(Block b)
+    {
+        block = b;
+
+        Block s = getSign();
+
+        cachedSignLocation = s.getLocation();
+
+        buttons.clear();
+
+        buttons.add(new MidiBoxButton("="){
+            @Override
+            public void Callback(Player p)
+            {
+                if (currentPlayer.isPlaying())
+                {
+                    this.Icon = ">";
+                    currentPlayer.disposeOnStopped = false;
+                    currentPlayer.Pause();
+                }
+                else {
+                    this.Icon = "=";
+                    currentPlayer.disposeOnStopped = true;
+                    currentPlayer.Play();
+                }
+            }
+        });
+
+        buttons.add(new MidiBoxButton(("#")){
+            @Override
+            public void Callback(Player p)
+            {
+                currentPlayer.disposeOnStopped = true;
+                currentPlayer.Stop();
+            }
+        });
+    }
+
+
+    int cursorPos = 0;
+    int subCursorPos = 0;
+
+    String getSelectedMidiSong()
+    {
+        List<String> midiFiles = MidiPlugin.getSongs();
+        if (midiFiles.isEmpty())
+            return null;
+
+        if (cursorPos >= midiFiles.size()) {
+            cursorPos = 0;
+            subCursorPos = 0;
+        }
+        if (subCursorPos > 1)
+            subCursorPos = 0;
+
+        return midiFiles.get( Math.min(cursorPos + subCursorPos, midiFiles.size()-1));
+    }
+
+
+
+    int scrollTicks = 0;
+
+    int playerCursorPos = 0;
+
+    String getScrolled(String text, int offset, int maxSize)
+    {
+        if (text.length() <= maxSize)
+            return text;
+
+        String repeatText = text + " ";
+        String result = "";
+
+        for (int i = scrollTicks; i < maxSize + scrollTicks; i++)
+            result = result + repeatText.charAt(i % repeatText.length());
+
+        return result;
+    }
+
+    String getScrolled(String text, int offset)
+    {
+        return getScrolled(text, offset, 15);
+    }
+
+    String[] genScreen()
+    {
+        scrollTicks++;
+        if (scrollTicks >= 15)
+            scrollTicks = 0;
+
+
+        String[] result = new String[4];
+
+        result[0] = ChatColor.AQUA + "MidiBox";
+
+        if (!Playing())
+        {
+            List<String> midiFiles = MidiPlugin.getSongs();
+            if (cursorPos >= midiFiles.size()) {
+                cursorPos = 0;
+                subCursorPos = 0;
+            }
+            if (subCursorPos > 1)
+                subCursorPos = 0;
+
+            int maxpages = midiFiles.size() / 2;
+            int page = ((cursorPos + subCursorPos) / 2);
+
+            for (int i = 0; i < 2 && i + cursorPos < midiFiles.size(); i++)
+                result[1 + i] = (i == subCursorPos ?  ChatColor.LIGHT_PURPLE + "> " : ChatColor.DARK_GRAY + "  ") + getScrolled(midiFiles.get(i + cursorPos), i, 11);
+
+            result[3] = ChatColor.GREEN.toString() + page + ChatColor.RED + "/" + ChatColor.GREEN + maxpages;
+
+            return result;
+
+        }
+
+        result[1] = ChatColor.GREEN + "Now Playing:";
+
+
+        result[2] = ChatColor.LIGHT_PURPLE + getScrolled(currentSongTitle, 0, 12);
+
+        if (playerCursorPos >= buttons.size())
+            playerCursorPos = 0;
+
+        result[3] = "";
+
+        for (int i = 0; i < buttons.size(); i++) {
+            String icon = buttons.get(i).Icon;
+            if (playerCursorPos == i)
+                icon = ChatColor.GREEN + "[" +icon+"]" + ChatColor.BLACK;
+            else
+                icon = ChatColor.DARK_GRAY + icon;
+            result[3] = result[3] + icon + " ";
+        }
+
+        return result;
+    }
+
+    public boolean expired = false;
+    boolean hasExpired()
+    {
+        return expired || (Duration.between(Instant.now(), lastUsed).getSeconds() > 600 &&
+                        (currentPlayer != null && !currentPlayer.isPlaying()));
+    }
+
+    private Instant lastUsed = Instant.now();
+
+    public void updateScreen()
+    {
+
+        if (block == null || block.getType() != Material.NOTE_BLOCK) {
+            expired = true;
+            return;
+        }
+
+        Block sign = getSign();
+        if (sign == null || !(sign.getState() instanceof Sign)) {
+            expired = true;
+            return;
+        }
+
+        Location l = sign.getLocation();
+
+        boolean inRange = false;
+        for (Player p: l.getWorld().getPlayers()) {
+            if (p.getLocation().distance(l) < 10)
+                inRange = true;
+        }
+        if (!inRange)
+            return;
+
+
+        String[] screen = genScreen();
+        for (int i = 0; i < 4; i++)
+            screen[i] = screen[i] != null ?  screen[i].substring(0, Math.min(screen[i].length(), 15)) : "";
+
+        Packet signPacket = new Packet130UpdateSign(l.getBlockX(), l.getBlockY(), l.getBlockZ(), screen);
+
+        for (Player p: l.getWorld().getPlayers()) {
+            if (p.getLocation().distance(l) < 10)
+                ((CraftPlayer)p).getHandle().netServerHandler.sendPacket(signPacket);
+        }
+    }
+
+    public void RightClick(Player p)
+    {
+        if (Playing()) {
+            playerCursorPos = playerCursorPos + 1;
+            if (playerCursorPos >= buttons.size())
+                playerCursorPos = 0;
+
+            updateScreen();
+        }
+        else
+        {
+            scrollTicks = 0;
+            subCursorPos = subCursorPos + 1;
+            if (subCursorPos >= 2)
+            {
+                subCursorPos = 0;
+                cursorPos++;
+            }
+            List<String> songs = MidiPlugin.getSongs();
+            if (cursorPos >= songs.size() || cursorPos + subCursorPos >= songs.size())
+            {
+                cursorPos = 0;
+                subCursorPos = 0;
+            }
+            updateScreen();
+        }
+    }
+
+    public void LeftClick(Player p)
+    {
+        if (Playing())
+        {
+            buttons.get(playerCursorPos).Callback(p);
+        }
+        else
+        {
+            List<String> songs = MidiPlugin.getSongs();
+            if (songs.isEmpty())
+            {
+                cursorPos = 0;
+                subCursorPos = 0;
+                return;
+            }
+
+            if (currentPlayer != null) {
+                currentPlayer.Stop();
+                currentPlayer.dispose = true;
+            }
+
+            try {
+                currentSongTitle = getSelectedMidiSong();
+
+                currentPlayer = MidiPlugin.Instance.midiManager.createPlayer(block.getLocation(), currentSongTitle);
+                currentPlayer.disposeOnStopped = true;
+                currentPlayer.Start();
+
+            } catch (Exception e) {
+                MidiPlugin.Instance.logger(Level.SEVERE, "ERROR LOADING SONG " + e.toString());
+            }
+
+        }
+    }
+
+
+    static boolean isMidiBox(Block block)
+    {
+        if (block == null)
+            return false;
+
+        if ((block.getState() instanceof Sign))
+            return isMidiBox(getNoteBlockFromSign(block));
+
+        if (block.getType() != Material.NOTE_BLOCK)
+            return false;
+
+        Block s = getSign(block);
+
+        if (s == null)
+            return false;
+
+
+        if (!(s.getState() instanceof Sign))
+            return false;
+
+        MidiPlugin.Instance.logger(Level.INFO, " Sign 2 " + ((Sign)s.getState()).getLine(0).trim());
+
+        if (!((Sign)s.getState()).getLine(0).trim().equals(MidiBoxIdentifier))
+            return false;
+
+        return true;
+    }
+
+    static boolean isSign(Block b)
+    {
+        return b.getType() == Material.WALL_SIGN || b.getType() == Material.SIGN || b.getType() == Material.SIGN_POST;
+    }
+
+    public static Block getNoteBlockFromSign(Block block)
+    {
+        if (!isSign(block))
+            return null;
+
+        for (int i = 0; i < 4; i++)
+        {
+            Block b = block.getRelative(BlockFace.values()[i]);
+            if (b.getType() == Material.NOTE_BLOCK)
+                return b;
+        }
+
+        return null;
+    }
+
+    public static Block getSign(Block block)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            Block b = block.getRelative(BlockFace.values()[i]);
+            if (isSign(b))
+                return b;
+        }
+
+        return null;
+    }
+
+    public Block getSign()
+    {
+        if (block == null || block.isEmpty() || block.getType() != Material.NOTE_BLOCK) {
+            return null;
+        }
+
+        Block cachedBlock = cachedSignLocation != null ? cachedSignLocation.getBlock() : null;
+        if (cachedBlock != null && isSign(cachedBlock))
+            return cachedBlock;
+
+        return getSign(block);
+    }
+
+
+}

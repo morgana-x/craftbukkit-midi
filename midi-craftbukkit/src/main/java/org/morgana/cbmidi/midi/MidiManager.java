@@ -18,13 +18,6 @@ import java.util.logging.Level;
 
 public class MidiManager {
 
-    MidiPlugin plugin;
-
-    public MidiManager(MidiPlugin p)
-    {
-        plugin = p;
-    }
-
     public static List<MidiPlayer> midiPlayers = new Vector<MidiPlayer>();
 
     public MidiPlayer createPlayer(Location l, Sequence s)
@@ -95,7 +88,7 @@ public class MidiManager {
             }
 
             if ((p.origin.getWorld().getBlockAt(p.origin).isEmpty()) ||
-                    (!p.isPlaying() && !p.isLooped() && p.disposeOnStopped && p.started))
+                    (!p.isPlaying() && !p.isLooped() && p.disposeOnStopped && p.started && !p.justPaused()))
             {
                 p.dispose = true;
                 continue;
@@ -107,7 +100,7 @@ public class MidiManager {
             catch (Exception e)
             {
                 p.dispose = true;
-                plugin.logger(Level.SEVERE, "ERROR PLAYING MIDI PLAYER \n" + e.toString());
+                MidiPlugin.Instance.logger(Level.SEVERE, "ERROR PLAYING MIDI PLAYER \n" + e.toString());
             }
         }
 

@@ -9,6 +9,7 @@ import org.morgana.cbmidi.commands.MidiPlayExecutor;
 import org.morgana.cbmidi.listeners.BlockBreakListener;
 import org.morgana.cbmidi.listeners.PlayerInteractListener;
 import org.morgana.cbmidi.midi.MidiManager;
+import org.morgana.cbmidi.midibox.MidiBoxManager;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -28,6 +29,7 @@ public class MidiPlugin extends JavaPlugin {
     ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
     public MidiManager midiManager;
+    public MidiBoxManager midiBoxManager;
 
     public Path getMidiFolder()
     {
@@ -58,7 +60,8 @@ public class MidiPlugin extends JavaPlugin {
             }
         }
 
-        midiManager = new MidiManager(this);
+        midiManager = new MidiManager();
+        midiBoxManager = new MidiBoxManager();
 
         PluginManager m = getServer().getPluginManager();
 
@@ -80,6 +83,15 @@ public class MidiPlugin extends JavaPlugin {
     {
         try {
             midiManager.tick();
+        }
+        catch (Exception e)
+        {
+            logger(Level.SEVERE, e.toString());
+        }
+
+        try
+        {
+            midiBoxManager.tick();
         }
         catch (Exception e)
         {

@@ -1,12 +1,13 @@
 package org.morgana.cbmidi.listeners;
 
 import org.bukkit.Material;
-import org.bukkit.block.NoteBlock;
-import org.bukkit.block.Sign;
+import org.bukkit.block.Block;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerListener;
+import org.bukkit.inventory.ItemStack;
 import org.morgana.cbmidi.MidiPlugin;
-import org.morgana.cbmidi.midi.MidiPlayer;
+import org.morgana.cbmidi.midibox.MidiBox;
 
 public class PlayerInteractListener extends PlayerListener {
 
@@ -23,21 +24,30 @@ public class PlayerInteractListener extends PlayerListener {
         if (event.isCancelled())
             return;
 
-        if (event.getClickedBlock() instanceof NoteBlock && event.getItem().getType() == Material.SIGN) {
-            MidiPlayer p = MidiPlugin.Instance.midiManager.getMidiPlayerAtLocation(event.getClickedBlock().getLocation());
-            if (p == null)
-            {
+        Block clickedBlock = event.getClickedBlock();
 
-            }
+        if (clickedBlock == null || clickedBlock.isEmpty())
+            return;
+
+        MidiBox midiBox = MidiPlugin.Instance.midiBoxManager.getOrCreateExistingMidiBox(clickedBlock.getLocation());
+        if (midiBox != null)
+        {
+            if (event.getAction() == Action.LEFT_CLICK_BLOCK)
+                midiBox.LeftClick(event.getPlayer());
+            else
+                midiBox.RightClick(event.getPlayer());
             return;
         }
 
-        if (!(event.getClickedBlock() instanceof Sign))
+        ItemStack stack = event.getItem();
+        if (stack == null)
             return;
 
-        Sign s = (Sign)event.getClickedBlock();
-
-        s.getLine(0).trim().toLowerCase().equals("[midi]");
+        if (clickedBlock.getType() == Material.NOTE_BLOCK && event.getAction() == Action.RIGHT_CLICK_BLOCK)
+        {
+            if (stack.getType() == Material.DIAMOND)
+                MidiPlugin.Instance.midiBoxManager.createMidiBox(clickedBlock, event.getBlockFace());
+        }
 
         // todo aerufheaifvfkaWSegfvu
     }
