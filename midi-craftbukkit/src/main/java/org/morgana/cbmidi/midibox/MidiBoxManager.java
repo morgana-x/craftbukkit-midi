@@ -5,6 +5,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.NoteBlock;
 import org.bukkit.block.Sign;
 
 import java.util.HashMap;
@@ -88,7 +89,12 @@ public class MidiBoxManager {
         if (signFace.ordinal() > 3)
             return null;
 
-        //b.setData((byte)164);
+        if (b.getType() != Material.NOTE_BLOCK)
+            return null;
+
+        NoteBlock noteState = (NoteBlock)b.getState();
+
+        noteState.setRawNote((byte)16);
 
         Block signBlock = b.getRelative(signFace);
         signBlock.setType(Material.WALL_SIGN);

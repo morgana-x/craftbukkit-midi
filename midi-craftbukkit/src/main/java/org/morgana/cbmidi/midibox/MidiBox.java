@@ -7,6 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.NoteBlock;
 import org.bukkit.block.Sign;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
@@ -294,9 +295,9 @@ public class MidiBox {
         if (block.getType() != Material.NOTE_BLOCK)
             return false;
 
-        /*if ( false && block.getData() != (byte)164) {
+        if (((NoteBlock)block.getState()).getRawNote() != 16) {
             return false;
-        }*/
+        }
 
         Block s = getSign(block);
 

@@ -2,6 +2,7 @@ package org.morgana.cbmidi.listeners;
 
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.NoteBlock;
 import org.bukkit.block.Sign;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -80,8 +81,12 @@ public class PlayerInteractListener extends PlayerListener {
 
         MidiBox midiBox = manager.getOrCreateExistingMidiBox(clickedBlock.getLocation());
 
-        if (midiBox != null && clickedBlock.getState() instanceof Sign)
-            interactBox(event, midiBox, initialised);
+        if (midiBox != null) {
+            if (clickedBlock.getState() instanceof Sign)
+                interactBox(event, midiBox, initialised);
+            else if (event.getAction() == Action.RIGHT_CLICK_BLOCK && clickedBlock.getState() instanceof NoteBlock)
+                event.setCancelled(true); // stop changing note block notes with right click
+        }
         else
             createBox(event);
     }
