@@ -10,6 +10,7 @@ import org.morgana.cbmidi.commands.MidiReloadExecutor;
 import org.morgana.cbmidi.listeners.BlockBreakListener;
 import org.morgana.cbmidi.listeners.BlockPhysicsListener;
 import org.morgana.cbmidi.listeners.PlayerInteractListener;
+import org.morgana.cbmidi.listeners.SignChangeListener;
 import org.morgana.cbmidi.midi.MidiManager;
 import org.morgana.cbmidi.midibox.MidiBoxManager;
 
@@ -76,6 +77,7 @@ public class MidiPlugin extends JavaPlugin {
         m.registerEvent(Event.Type.PLAYER_INTERACT, new PlayerInteractListener(this), Event.Priority.Normal, this);
         m.registerEvent(Event.Type.BLOCK_BREAK, new BlockBreakListener(), Event.Priority.Lowest, this);
         m.registerEvent(Event.Type.BLOCK_PHYSICS, new BlockPhysicsListener(), Event.Priority.Highest, this);
+        m.registerEvent(Event.Type.SIGN_CHANGE, new SignChangeListener(), Event.Priority.Highest, this);
 
         scheduler.scheduleAtFixedRate(this::Tick, 0, 1, TimeUnit.MILLISECONDS);
 
