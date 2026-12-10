@@ -175,7 +175,7 @@ public class MidiBox {
             for (int i = 0; i < 2 && i + cursorPos < midiFiles.size(); i++) {
                 String f = midiFiles.get(i + cursorPos);
 
-                result[1 + i] = (i == subCursorPos ? ChatColor.LIGHT_PURPLE + "> " : ChatColor.DARK_GRAY + "  ") + getScrolled(f, i, 11);
+                result[1 + i] = (i == subCursorPos ? ChatColor.LIGHT_PURPLE + "> " : ChatColor.DARK_GREEN + "  ") + getScrolled(f, i, 11);
             }
 
             if (midiFiles.isEmpty())
