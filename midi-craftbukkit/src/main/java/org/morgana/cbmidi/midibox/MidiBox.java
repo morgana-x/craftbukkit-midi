@@ -172,7 +172,7 @@ public class MidiBox {
     boolean hasExpired()
     {
         return expired || ( System.currentTimeMillis() - lastUsed > MidiPlugin.Instance.config.getConfigInteger("settings.midibox.inactivetime.value") &&
-                        (currentPlayer == null || (!currentPlayer.isPlaying() && !currentPlayer.justPaused())));
+                        (currentPlayer == null || (!currentPlayer.isPlaying())));
     }
 
     private long lastUsed = System.currentTimeMillis();
