@@ -285,7 +285,7 @@ public class MidiBox {
     }
 
 
-    static boolean isMidiBox(Block block)
+    public static boolean isMidiBox(Block block)
     {
         if (block == null)
             return false;

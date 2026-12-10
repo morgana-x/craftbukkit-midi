@@ -6,12 +6,14 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.morgana.cbmidi.commands.MidiListExecutor;
 import org.morgana.cbmidi.commands.MidiPlayExecutor;
+import org.morgana.cbmidi.commands.MidiReloadExecutor;
 import org.morgana.cbmidi.listeners.BlockBreakListener;
 import org.morgana.cbmidi.listeners.BlockPhysicsListener;
 import org.morgana.cbmidi.listeners.PlayerInteractListener;
 import org.morgana.cbmidi.midi.MidiManager;
 import org.morgana.cbmidi.midibox.MidiBoxManager;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,10 +34,13 @@ public class MidiPlugin extends JavaPlugin {
     public MidiManager midiManager;
     public MidiBoxManager midiBoxManager;
 
+    public MidiPluginConfig config;
+
     public Path getMidiFolder()
     {
         return getDataFolder().toPath().resolve("midi/");
     }
+
 
     @Override
     public void onEnable() {
@@ -51,6 +56,8 @@ public class MidiPlugin extends JavaPlugin {
                 logger(Level.WARNING, e.toString());
             }
         }
+
+        config = new MidiPluginConfig(new File(getDataFolder(), "config.yml"));
 
         if (!Files.isDirectory(getMidiFolder())) {
             try {
@@ -72,8 +79,9 @@ public class MidiPlugin extends JavaPlugin {
 
         scheduler.scheduleAtFixedRate(this::Tick, 0, 1, TimeUnit.MILLISECONDS);
 
-        getCommand("listmidi").setExecutor(new MidiListExecutor());
-        getCommand("playmidi").setExecutor(new MidiPlayExecutor());
+        getCommand("midilist").setExecutor(new MidiListExecutor());
+        getCommand("midiplay").setExecutor(new MidiPlayExecutor());
+        getCommand("midireload").setExecutor(new MidiReloadExecutor());
     }
 
     @Override

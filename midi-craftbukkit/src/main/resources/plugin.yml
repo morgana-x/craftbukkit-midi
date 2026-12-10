@@ -9,12 +9,22 @@ description: ${mod_description}
 #load: STARTUP
 
 commands:
-  playmidi:
+  midiplay:
+    aliases:
+      - "playmidi"
     description: "Plays a midi file"
     permission: "MidiAdmin"
-  listmidi:
+  midilist:
+    aliases:
+      - "listmidi"
     description: "Lists midi files in the midi folder"
     permission: "MidiAdmin"
+  midireload:
+    aliases:
+      - "reloadmidi"
+    description: "Reloads config"
+    permission: "MidiAdmin"
+
 
 permissions:
   MidiAdmin:

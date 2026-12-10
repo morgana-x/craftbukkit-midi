@@ -5,6 +5,7 @@ import org.bukkit.block.Block;
 import org.bukkit.event.block.BlockListener;
 import org.bukkit.event.block.BlockPhysicsEvent;
 import org.morgana.cbmidi.MidiPlugin;
+import org.morgana.cbmidi.midibox.MidiBox;
 
 public class BlockPhysicsListener extends BlockListener {
     @Override
@@ -17,7 +18,7 @@ public class BlockPhysicsListener extends BlockListener {
         if (b == null || b.isEmpty())
             return;
 
-        if (MidiPlugin.Instance.midiBoxManager.getCachedMidiBoxatLocation(b.getLocation()) != null)
+        if (MidiBox.isMidiBox(b))
             event.setCancelled(true);
     }
 }
