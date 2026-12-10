@@ -14,7 +14,6 @@ import org.morgana.cbmidi.MidiPlugin;
 import org.morgana.cbmidi.midi.MidiPlayer;
 
 
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -67,6 +66,22 @@ public class MidiBox {
                     this.Icon = "=";
                     currentPlayer.disposeOnStopped = true;
                     currentPlayer.Play();
+                }
+            }
+        });
+
+        buttons.add(new MidiBoxButton("-"){
+            @Override
+            public void Callback(Player p)
+            {
+                if (currentPlayer.isLooped())
+                {
+                    this.Icon = "-";
+                    currentPlayer.setLooped(false);
+                }
+                else {
+                    this.Icon = "o";
+                    currentPlayer.setLooped(true);
                 }
             }
         });
@@ -184,7 +199,7 @@ public class MidiBox {
             if (playerCursorPos == i)
                 icon = ChatColor.GREEN + "[" +icon+"]" + ChatColor.BLACK;
             else
-                icon = ChatColor.DARK_GRAY + icon;
+                icon = ChatColor.DARK_GREEN + icon;
             result[3] = result[3] + icon + " ";
         }
 
