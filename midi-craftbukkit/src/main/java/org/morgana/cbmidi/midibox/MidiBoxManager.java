@@ -48,8 +48,6 @@ public class MidiBoxManager {
     {
         MidiPlayerCache.remove(b.block.getLocation());
         MidiPlayerSignCache.remove(b.cachedSignLocation);
-
-        System.out.println("Removed cached midiplayer");
     }
 
     public MidiBox getCachedMidiBoxatLocation(Location l)
