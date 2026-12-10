@@ -7,7 +7,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.block.NoteBlock;
 import org.bukkit.block.Sign;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Player;
@@ -15,8 +14,6 @@ import org.morgana.cbmidi.MidiPlugin;
 import org.morgana.cbmidi.midi.MidiPlayer;
 
 
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 import java.util.Vector;
 import java.util.logging.Level;
@@ -299,10 +296,6 @@ public class MidiBox {
 
         if (block.getType() != Material.NOTE_BLOCK)
             return false;
-
-        if (((NoteBlock)block.getState()).getRawNote() != 16) {
-            return false;
-        }
 
         Block s = getSign(block);
 
