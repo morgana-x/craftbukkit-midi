@@ -7,6 +7,7 @@ import org.bukkit.block.Sign;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerListener;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.morgana.cbmidi.MidiPlugin;
 import org.morgana.cbmidi.midibox.MidiBox;
@@ -41,7 +42,8 @@ public class PlayerInteractListener extends PlayerListener {
     void createBox(PlayerInteractEvent event)
     {
         Block clickedBlock = event.getClickedBlock();
-        ItemStack stack = event.getItem();
+
+        ItemStack stack = event.getPlayer().getItemInHand();
         if (stack == null || clickedBlock == null)
             return;
 
@@ -57,6 +59,8 @@ public class PlayerInteractListener extends PlayerListener {
         MidiPlugin.Instance.midiBoxManager.createMidiBox(clickedBlock, event.getBlockFace());
 
         stack.setAmount(stack.getAmount() - 1);
+        if (stack.getAmount() < 1)
+            event.getPlayer().setItemInHand(new ItemStack(Material.AIR));
 
         event.setCancelled(true);
     }
