@@ -20,7 +20,7 @@ import java.util.logging.Level;
 
 public class MidiBox {
 
-    public static final String MidiBoxIdentifier = ChatColor.AQUA + "[MIDI]";
+    public static final String MidiBoxIdentifier = ChatColor.AQUA + "MidiBox";
 
     public Block block;
     public MidiPlayer currentPlayer;
@@ -121,7 +121,7 @@ public class MidiBox {
     {
         String[] result = new String[4];
 
-        result[0] = ChatColor.AQUA + "MidiBox";
+        result[0] = MidiBoxIdentifier;
 
         if (!Playing())
         {
