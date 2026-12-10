@@ -1,11 +1,22 @@
 # b1.7.3 CB 1060 Midi player
+
+Adds the midi box as well as some midi playing utilities
+
+
 midi files go in `plugins/MidiPlayer/midi`
 
-`/listmidi` - List files<br>
-`/playmidi file` - Plays midi (places noteblock at location)
+config `plugins/MidiPlayer/config.yml`
 
-## todo
+Adds permission `MidiAdmin` required to use midi commands below
 
-ajgfewigaewgjaewgf
+- `playmidi`
+- `listmidi`
+- `reloadmidi` (config)
 
-Cool sign interface thing i guess
+
+## How to use
+Right click a noteblock with a diamond (or whatever item you've configured in config.yml) to create a MidiBox (tm)
+
+Midiboxes save over restarts etc and are simply tracked by top line of the sign being a green [midi] being attached impossibly to a jukebox
+
+Right click the sign to move the cursor, Left click to select
