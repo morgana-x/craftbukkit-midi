@@ -77,18 +77,24 @@ public class MidiPlayer {
 
     private void playNote(Player p, Instrument instrument, int note, int velocity)
     {
-        if (origin.distance(p.getLocation()) > 50)
-            return;
-
-        p.playNote(origin, instrument.getType(), (byte)(note - 60 + 12));
+        if (origin.distance(p.getLocation()) < 50)
+            p.playNote(origin, instrument.getType(), (byte)note);
     }
 
     private void playNote(Instrument instrument, int note, int velocity)
     {
         List<Player> players = playersWhitelist.isEmpty() ? origin.getWorld().getPlayers() : playersWhitelist;
 
+        int n = (note - 60 + 12);
+
+        while (n > 24)
+            n -= 12;
+
+        while (n < 0)
+            n += 12;
+
         for (Player p: players) {
-            playNote(p, instrument, note, velocity);
+            playNote(p, instrument, n, velocity);
         }
     }
 }
