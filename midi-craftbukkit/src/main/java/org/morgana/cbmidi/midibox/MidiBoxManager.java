@@ -6,33 +6,37 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Sign;
+import org.morgana.cbmidi.MidiPlugin;
+import org.morgana.cbmidi.midi.MidiPlayer;
 
 import java.util.HashMap;
 import java.util.Vector;
+import java.util.logging.Level;
 
 public class MidiBoxManager {
     public static HashMap<Location, MidiBox> MidiPlayerCache = new HashMap<Location, MidiBox>();
     public static HashMap<Location, MidiBox> MidiPlayerSignCache = new HashMap<Location, MidiBox>();
 
-    long nextTick = 0;
-
     public void tick()
     {
-        if (System.nanoTime() < nextTick)
-            return;
-
-        nextTick = System.nanoTime() + 1000000000;
-
-        Vector<MidiBox> expired = new  Vector<MidiBox>();
-        for (MidiBox p: MidiPlayerCache.values()) {
-            if (p.hasExpired())
+        Vector<MidiBox> expired = new Vector<MidiBox>();
+        for (MidiBox p : MidiPlayerCache.values()) {
+            if (p.hasExpired()) {
                 expired.add(p);
-            else
+                continue;
+            }
+
+            try {
                 p.updateScreen();
+            }
+            catch (Exception e) {
+                MidiPlugin.log(Level.SEVERE, "Error ticking midi boxes " + e.toString());
+            }
         }
 
-        for(MidiBox p: expired)
+        for (MidiBox p : expired)
             removeBox(p);
+
     }
 
     public void addBox(MidiBox b)

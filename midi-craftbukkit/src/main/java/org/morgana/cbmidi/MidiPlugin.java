@@ -30,7 +30,8 @@ public class MidiPlugin extends JavaPlugin {
     public static MidiPlugin Instance;
 
 
-    ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+    ScheduledExecutorService boxScheduler = Executors.newSingleThreadScheduledExecutor();
+    ScheduledExecutorService playScheduler = Executors.newSingleThreadScheduledExecutor();
 
     public MidiManager midiManager;
     public MidiBoxManager midiBoxManager;
@@ -79,7 +80,8 @@ public class MidiPlugin extends JavaPlugin {
         m.registerEvent(Event.Type.BLOCK_PHYSICS, new BlockPhysicsListener(), Event.Priority.Highest, this);
         m.registerEvent(Event.Type.SIGN_CHANGE, new SignChangeListener(), Event.Priority.Highest, this);
 
-        scheduler.scheduleAtFixedRate(this::Tick, 0, 1, TimeUnit.MILLISECONDS);
+        boxScheduler.scheduleAtFixedRate(midiBoxManager::tick, 0, 1000, TimeUnit.MILLISECONDS);
+        playScheduler.scheduleAtFixedRate(midiManager::tick, 0, 1, TimeUnit.MILLISECONDS);
 
         getCommand("midilist").setExecutor(new MidiListExecutor());
         getCommand("midiplay").setExecutor(new MidiPlayExecutor());
@@ -88,27 +90,8 @@ public class MidiPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        scheduler.close();
-    }
-
-    public void Tick()
-    {
-        try {
-            midiManager.tick();
-        }
-        catch (Exception e)
-        {
-            logger(Level.SEVERE, e.toString());
-        }
-
-        try
-        {
-            midiBoxManager.tick();
-        }
-        catch (Exception e)
-        {
-            logger(Level.SEVERE, e.toString());
-        }
+        boxScheduler.close();
+        playScheduler.close();
     }
 
     public static List<String> getSongs(Path path, boolean showFolders)
