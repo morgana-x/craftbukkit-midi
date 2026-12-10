@@ -255,17 +255,19 @@ public class MidiReader {
 
             switch ( sm.getCommand()) {
                 case ShortMessage.TIMING_CLOCK:
+
+                    long now = System.nanoTime();
                     if (lastClock == 0) {
-                        lastClock = System.nanoTime();
+                        lastClock = now;
                         break;
                     }
 
-                    long time = System.nanoTime() - lastClock;
+                    long time = now - lastClock;
 
                     if (time > 0)
-                        bpm = 60000.0 / (time * 24);
+                        bpm = 6000000000.0 / (time * 24);
 
-                    lastClock = System.nanoTime();
+                    lastClock = now;
                     break;
                 case ShortMessage.PROGRAM_CHANGE:
                     trackData.Instrument = getInstrument(d1, ch);

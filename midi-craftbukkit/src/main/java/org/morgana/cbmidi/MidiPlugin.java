@@ -111,20 +111,31 @@ public class MidiPlugin extends JavaPlugin {
         }
     }
 
-    public static List<String> getSongs()
+    public static List<String> getSongs(Path path, boolean showFolders)
     {
         Object[] files = new Object[]{};
 
         try {
-            files = Files.list(MidiPlugin.Instance.getMidiFolder()).toArray();
+            files = Files.list(path).toArray();
         } catch (IOException e) {
             Instance.logger(Level.SEVERE, "Failed to read midi folder");
         }
 
         Vector<String> songs = new Vector<String>();
+        Vector<String> directories = new Vector<>();
+
+        if (showFolders && !path.equals(Instance.getMidiFolder()))
+            directories.add("../");
 
         for( Object f: files) {
-            String songName = ((Path)f).getFileName().toString();
+            Path p = (Path)f;
+
+            if (Files.isDirectory(p) && showFolders) {
+                directories.add(p.getFileName().toString() + "/");
+                continue;
+            }
+
+            String songName = p.getFileName().toString();
 
             if ( songName.length() < 5 || !songName.toLowerCase().contains(".mid"))
                 continue;
@@ -132,7 +143,23 @@ public class MidiPlugin extends JavaPlugin {
             songs.add(songName.substring(0,songName.length()-4));
         }
 
+        if (showFolders)
+        {
+            directories.addAll(songs);
+            return directories;
+        }
+
         return songs;
+    }
+
+    public static List<String> getSongs()
+    {
+        return getSongs(Instance.getMidiFolder(), false);
+    }
+
+    public static void log(Level level, String message)
+    {
+        Instance.logger(level, message);
     }
 
     public void logger(Level level, String message) {

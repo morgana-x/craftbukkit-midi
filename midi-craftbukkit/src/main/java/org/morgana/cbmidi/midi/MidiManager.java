@@ -29,12 +29,15 @@ public class MidiManager {
     }
 
     public MidiPlayer createPlayer(Location l, String filePath) throws InvalidMidiDataException, IOException {
+        return createPlayer(l, MidiPlugin.Instance.getMidiFolder().resolve(filePath));
+    }
+
+    public MidiPlayer createPlayer(Location l, Path filePath) throws InvalidMidiDataException, IOException {
         MidiReader r = null;
 
-        Path midiFolderPath = MidiPlugin.Instance.getMidiFolder().resolve(filePath);
-        midiFolderPath = Files.exists(midiFolderPath) ? midiFolderPath : Paths.get(midiFolderPath.toString() + ".mid");
+        filePath = Files.exists(filePath) ? filePath : Paths.get(filePath.toString() + ".mid");
 
-        r = new MidiReader(new File(midiFolderPath.toString()));
+        r = new MidiReader(new File(filePath.toString()));
 
         MidiPlayer p = new MidiPlayer(r, l);
 

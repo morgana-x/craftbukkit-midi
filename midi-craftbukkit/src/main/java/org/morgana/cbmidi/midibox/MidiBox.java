@@ -14,6 +14,10 @@ import org.morgana.cbmidi.MidiPlugin;
 import org.morgana.cbmidi.midi.MidiPlayer;
 
 
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Vector;
 import java.util.logging.Level;
@@ -29,6 +33,8 @@ public class MidiBox {
 
     public String currentSongTitle = "";
 
+    public Path currentPath;
+
     Vector<MidiBoxButton> buttons = new Vector<MidiBoxButton>();
 
     public boolean Playing() {
@@ -42,6 +48,8 @@ public class MidiBox {
         Block s = getSign();
 
         cachedSignLocation = s.getLocation();
+
+        currentPath = MidiPlugin.Instance.getMidiFolder();
 
         buttons.clear();
 
@@ -76,23 +84,30 @@ public class MidiBox {
     int cursorPos = 0;
     int subCursorPos = 0;
 
+    void validatePath()
+    {
+        if (currentPath.equals(MidiPlugin.Instance.getMidiFolder()))
+            return;
+
+        while (!currentPath.equals(MidiPlugin.Instance.getMidiFolder()) &&
+                !Files.isDirectory(currentPath))
+            currentPath = currentPath.getParent();
+    }
+
+    List<String> getSongs()
+    {
+        validatePath();
+        return MidiPlugin.getSongs(currentPath, true);
+    }
+
     String getSelectedMidiSong()
     {
-        List<String> midiFiles = MidiPlugin.getSongs();
+        List<String> midiFiles = getSongs();
         if (midiFiles.isEmpty())
             return null;
 
-        if (cursorPos >= midiFiles.size()) {
-            cursorPos = 0;
-            subCursorPos = 0;
-        }
-        if (subCursorPos > 1)
-            subCursorPos = 0;
-
-        return midiFiles.get( Math.min(cursorPos + subCursorPos, midiFiles.size()-1));
+        return midiFiles.get( cursorPos + subCursorPos);
     }
-
-
 
     int scrollTicks = 0;
 
@@ -103,11 +118,21 @@ public class MidiBox {
         if (text.length() <= maxSize)
             return text;
 
-        String repeatText = text + " ";
+        String repeatText = text;
+
+        boolean dir = text.endsWith("/");
+        if (dir)
+            repeatText = repeatText.substring(0, repeatText.length()-1);
+
+        repeatText = repeatText + " ";
+
         String result = "";
 
         for (int i = scrollTicks; i < maxSize + scrollTicks; i++)
             result = result + repeatText.charAt(i % repeatText.length());
+
+        if (dir)
+            result = result.substring(0, result.length()-1) + "/";
 
         return result;
     }
@@ -125,21 +150,20 @@ public class MidiBox {
 
         if (!Playing())
         {
-            List<String> midiFiles = MidiPlugin.getSongs();
-            if (cursorPos >= midiFiles.size()) {
-                cursorPos = 0;
-                subCursorPos = 0;
+            List<String> midiFiles = getSongs();
+
+            validateCursor();
+
+            for (int i = 0; i < 2 && i + cursorPos < midiFiles.size(); i++) {
+                String f = midiFiles.get(i + cursorPos);
+
+                result[1 + i] = (i == subCursorPos ? ChatColor.LIGHT_PURPLE + "> " : ChatColor.DARK_GRAY + "  ") + getScrolled(f, i, 11);
             }
-            if (subCursorPos > 1)
-                subCursorPos = 0;
 
-            int maxpages = midiFiles.size() / 2;
-            int page = ((cursorPos + subCursorPos) / 2);
+            if (midiFiles.isEmpty())
+                result[1] = ChatColor.GRAY + "EMPTY DIR";
 
-            for (int i = 0; i < 2 && i + cursorPos < midiFiles.size(); i++)
-                result[1 + i] = (i == subCursorPos ?  ChatColor.LIGHT_PURPLE + "> " : ChatColor.DARK_GRAY + "  ") + getScrolled(midiFiles.get(i + cursorPos), i, 11);
-
-            result[3] = ChatColor.GREEN.toString() + page + ChatColor.RED + "/" + ChatColor.GREEN + maxpages;
+            result[3] = ChatColor.GREEN.toString() + (cursorPos + subCursorPos + (midiFiles.isEmpty() ? 0 : 1) ) + ChatColor.RED + "/" + ChatColor.GREEN + midiFiles.size();
 
             return result;
 
@@ -201,7 +225,6 @@ public class MidiBox {
         if (!inRange)
             return;
 
-
         String[] screen = genScreen();
         for (int i = 0; i < 4; i++)
             screen[i] = screen[i] != null ?  screen[i].substring(0, Math.min(screen[i].length(), 15)) : "";
@@ -232,18 +255,7 @@ public class MidiBox {
         else
         {
             scrollTicks = 0;
-            subCursorPos = subCursorPos + 1;
-            if (subCursorPos >= 2)
-            {
-                subCursorPos = 0;
-                cursorPos++;
-            }
-            List<String> songs = MidiPlugin.getSongs();
-            if (cursorPos >= songs.size() || cursorPos + subCursorPos >= songs.size())
-            {
-                cursorPos = 0;
-                subCursorPos = 0;
-            }
+            incrementCursor();
             updateScreen();
         }
     }
@@ -255,34 +267,52 @@ public class MidiBox {
         if (Playing())
         {
             buttons.get(playerCursorPos).Callback(p);
+            return;
         }
-        else
-        {
-            List<String> songs = MidiPlugin.getSongs();
-            if (songs.isEmpty())
-            {
-                cursorPos = 0;
-                subCursorPos = 0;
-                return;
-            }
 
+        List<String> songs = getSongs();
+        if (songs.isEmpty())
+        {
+            setCursorPos(0, 0);
+            return;
+        }
+
+        currentSongTitle = getSelectedMidiSong();
+
+        if (currentSongTitle == null)
+            return;
+
+        Path path = currentPath.resolve(currentSongTitle);
+
+        if (Files.isDirectory(path)) {
+            if (currentSongTitle.equals("../"))
+                currentPath = currentPath.getParent();
+            else
+                currentPath = path;
+
+            setCursorPos(0, 0);
+            return;
+        }
+
+        MidiPlugin.log(Level.INFO, path.toString());
+
+        if (!Files.exists(path) && !Files.exists(Paths.get( path.toString() + ".mid")))
+            return;
+
+        try {
             if (currentPlayer != null) {
                 currentPlayer.Stop();
                 currentPlayer.dispose = true;
             }
 
-            try {
-                currentSongTitle = getSelectedMidiSong();
+            currentPlayer = MidiPlugin.Instance.midiManager.createPlayer(block.getLocation(), path);
+            currentPlayer.disposeOnStopped = true;
+            currentPlayer.Start();
 
-                currentPlayer = MidiPlugin.Instance.midiManager.createPlayer(block.getLocation(), currentSongTitle);
-                currentPlayer.disposeOnStopped = true;
-                currentPlayer.Start();
-
-            } catch (Exception e) {
-                MidiPlugin.Instance.logger(Level.SEVERE, "ERROR LOADING SONG " + e.toString());
-            }
-
+        } catch (Exception e) {
+            MidiPlugin.Instance.logger(Level.SEVERE, "ERROR LOADING SONG " + e.toString());
         }
+
     }
 
 
@@ -369,6 +399,39 @@ public class MidiBox {
             return cachedBlock;
 
         return getSign(block);
+    }
+
+
+    void incrementCursor()
+    {
+        subCursorPos++;
+        if (subCursorPos > 1)
+        {
+            subCursorPos = 0;
+            cursorPos += 2;
+        }
+
+        validateCursor();
+    }
+
+    void validateCursor()
+    {
+        if (subCursorPos > 1)
+            subCursorPos = 0;
+
+        List<String> songs = getSongs();
+        if (cursorPos + subCursorPos >= songs.size())
+        {
+            cursorPos = 0;
+            subCursorPos = 0;
+        }
+    }
+
+    void setCursorPos(int page, int curs)
+    {
+        cursorPos = page;
+        subCursorPos = curs;
+        validateCursor();
     }
 
 }
