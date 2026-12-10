@@ -52,37 +52,40 @@ public class MidiBox {
 
         buttons.clear();
 
-        buttons.add(new MidiBoxButton("="){
+        buttons.add(new MidiBoxButton(){
+
+            @Override
+            public String GetIcon()
+            {
+                return currentPlayer.isPlaying() ? ">" : "=";
+            }
+
             @Override
             public void Callback(Player p)
             {
                 if (currentPlayer.isPlaying())
                 {
-                    this.Icon = ">";
                     currentPlayer.disposeOnStopped = false;
                     currentPlayer.Pause();
                 }
                 else {
-                    this.Icon = "=";
                     currentPlayer.disposeOnStopped = true;
                     currentPlayer.Play();
                 }
             }
         });
 
-        buttons.add(new MidiBoxButton("-"){
+        buttons.add(new MidiBoxButton(){
+            @Override
+            public String GetIcon()
+            {
+                return currentPlayer.isLooped() ? "o" : "-";
+            }
+
             @Override
             public void Callback(Player p)
             {
-                if (currentPlayer.isLooped())
-                {
-                    this.Icon = "-";
-                    currentPlayer.setLooped(false);
-                }
-                else {
-                    this.Icon = "o";
-                    currentPlayer.setLooped(true);
-                }
+                currentPlayer.setLooped(!currentPlayer.isLooped());
             }
         });
 
@@ -195,11 +198,13 @@ public class MidiBox {
         result[3] = "";
 
         for (int i = 0; i < buttons.size(); i++) {
-            String icon = buttons.get(i).Icon;
+            String icon = buttons.get(i).GetIcon();
+
             if (playerCursorPos == i)
-                icon = ChatColor.GREEN + "[" +icon+"]" + ChatColor.BLACK;
+                icon = ChatColor.GREEN + "[" + icon +"]" + ChatColor.BLACK;
             else
                 icon = ChatColor.DARK_GREEN + icon;
+
             result[3] = result[3] + icon + " ";
         }
 
@@ -208,10 +213,25 @@ public class MidiBox {
 
     public boolean expired = false;
 
+    boolean anyoneInRange(int range)
+    {
+        if (block == null || block.isEmpty())
+            return false;
+
+        Location l = block.getLocation();
+
+        for (Player p: block.getLocation().getWorld().getPlayers()) {
+            if (l.distance(p.getLocation()) < range)
+                return true;
+        }
+
+        return false;
+    }
+
     boolean hasExpired()
     {
         return expired || ( System.currentTimeMillis() - lastUsed > MidiPlugin.Instance.config.getConfigInteger("settings.midibox.inactivetime.value") &&
-                        (currentPlayer == null || (!currentPlayer.isPlaying() || currentPlayer.isLooped())));
+                        (currentPlayer == null || (!currentPlayer.isPlaying() || (currentPlayer.isPlaying() && currentPlayer.isLooped() && !anyoneInRange(50)))));
     }
 
     private long lastUsed = System.currentTimeMillis();
@@ -232,12 +252,7 @@ public class MidiBox {
 
         Location l = sign.getLocation();
 
-        boolean inRange = false;
-        for (Player p: l.getWorld().getPlayers()) {
-            if (p.getLocation().distance(l) < 10)
-                inRange = true;
-        }
-        if (!inRange)
+        if (!anyoneInRange(10))
             return;
 
         String[] screen = genScreen();
@@ -325,6 +340,7 @@ public class MidiBox {
             currentPlayer.disposeOnStopped = true;
             currentPlayer.Start();
 
+            playerCursorPos = 0;
             scrollTicks = 0;
 
         } catch (Exception e) {

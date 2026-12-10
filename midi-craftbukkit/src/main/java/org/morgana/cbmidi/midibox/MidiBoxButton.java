@@ -11,8 +11,16 @@ public class MidiBoxButton {
 
     }
 
+    public String GetIcon()
+    {
+        return Icon;
+    }
+
     public MidiBoxButton(String name){
         Icon = name;
+    }
+    public MidiBoxButton(){
+        Icon = "N";
     }
 
 }
