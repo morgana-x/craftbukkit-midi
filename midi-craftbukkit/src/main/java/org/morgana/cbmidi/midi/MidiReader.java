@@ -21,7 +21,7 @@ public class MidiReader {
 
     private HashMap<Track, MidiTrackData> events;
 
-    private long tick;
+    private double tick;
 
     private double bpm = 120;
 
@@ -210,6 +210,8 @@ public class MidiReader {
         playing = true;
         paused = false;
 
+        lastTick = System.nanoTime();
+
         for (MidiPlayListener l : listeners.getListeners(MidiPlayListener.class)) {
             l.played();
         }
@@ -230,7 +232,7 @@ public class MidiReader {
         }
         tick = 0;
         nextTick = System.nanoTime();
-        lastClock = null;
+        lastClock = 0;
 
         for (MidiStopListener l : listeners.getListeners(MidiStopListener.class)) {
             l.stopped();
@@ -238,7 +240,7 @@ public class MidiReader {
     }
 
 
-    Instant lastClock = null;
+    long lastClock = 0;
 
 
     private void processEvent(MidiEvent e, Track track, MidiTrackData trackData)
@@ -253,17 +255,17 @@ public class MidiReader {
 
             switch ( sm.getCommand()) {
                 case ShortMessage.TIMING_CLOCK:
-                    if (lastClock == null) {
-                        lastClock = Instant.now();
+                    if (lastClock == 0) {
+                        lastClock = System.nanoTime();
                         break;
                     }
 
-                    long time = Instant.now().toEpochMilli() - lastClock.toEpochMilli();
+                    long time = System.nanoTime() - lastClock;
 
                     if (time > 0)
                         bpm = 60000.0 / (time * 24);
 
-                    lastClock = Instant.now();
+                    lastClock = System.nanoTime();
                     break;
                 case ShortMessage.PROGRAM_CHANGE:
                     trackData.Instrument = getInstrument(d1, ch);
@@ -312,10 +314,6 @@ public class MidiReader {
 
     private void step()
     {
-        if (!playing)
-            return;
-
-
         for (Track t : sequence.getTracks()) {
             MidiTrackData trackMeta = events.get(t);
 
@@ -331,8 +329,6 @@ public class MidiReader {
             }
         }
 
-        tick = tick + 1;
-
         if (tick >= sequence.getTickLength()) {
             if (loop)
                 Start();
@@ -344,18 +340,25 @@ public class MidiReader {
 
     long nextTick = System.nanoTime();
 
+    private long lastTick;
+
     public void Tick()
     {
-       if (System.nanoTime() < nextTick)
+        long now = System.nanoTime();
+
+        double elapsed = (now - lastTick) / 1000000000.0;
+        lastTick = now;
+
+        if (!playing)
             return;
 
         float t = sequence.getDivisionType();
 
         int r = sequence.getResolution();
 
-        double duration = t == Sequence.PPQ ? (60.0 / (bpm * r)) : 1.0 / (r * t);
+        double duration = t == Sequence.PPQ ? ((bpm * r) / 60) : (r * t);
 
-        nextTick = nextTick + ((long)(1000000000 * duration));
+        tick += elapsed * duration;
 
         step();
     }
