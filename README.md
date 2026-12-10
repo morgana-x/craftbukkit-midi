@@ -3,7 +3,7 @@
 Adds the midi box as well as some midi playing utilities
 
 
-midi files go in `plugins/MidiPlayer/midi`
+midi files go in `plugins/MidiPlayer/midi` (supports sub folder navigation)
 
 config `plugins/MidiPlayer/config.yml`
 
