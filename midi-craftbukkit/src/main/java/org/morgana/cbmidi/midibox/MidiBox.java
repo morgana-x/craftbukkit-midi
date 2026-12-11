@@ -50,7 +50,6 @@ public class MidiBox {
 
         currentPath = MidiPlugin.Instance.getMidiFolder();
 
-        setInactiveText();
         updateScreen();
 
         buttons.clear();
@@ -380,7 +379,7 @@ public class MidiBox {
         return true;
     }
 
-    static boolean isSign(Block b)
+    public static boolean isSign(Block b)
     {
         return  (b.getState() instanceof Sign);
     }
@@ -507,7 +506,10 @@ public class MidiBox {
 
             state.update();
 
-            return new MidiBox(noteBlock);
+            MidiBox box = new MidiBox(noteBlock);
+            box.setInactiveText();
+            box.updateScreen();
+            return box;
         }
         catch (Exception e)
         {

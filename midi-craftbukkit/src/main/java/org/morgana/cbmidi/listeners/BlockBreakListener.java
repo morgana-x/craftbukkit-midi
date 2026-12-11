@@ -1,8 +1,8 @@
 package org.morgana.cbmidi.listeners;
 
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Item;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockListener;
 import org.bukkit.inventory.ItemStack;
@@ -15,14 +15,26 @@ public class BlockBreakListener extends BlockListener {
         if (event.isCancelled())
             return;
 
-        MidiPlayer player = MidiPlugin.Instance.midiManager.getMidiPlayerAtLocation(event.getBlock().getLocation());
+        Block block = event.getBlock();
+        if (block == null)
+            return;
+
+        Location loc = block.getLocation();
+
+        MidiPlayer player = MidiPlugin.Instance.midiManager.getMidiPlayerAtLocation(loc);
         if (player != null) {
             player.Stop();
             player.dispose = true;
         }
 
-        MidiBox box = MidiPlugin.Instance.midiBoxManager.getCachedMidiBoxatLocation(event.getBlock().getLocation());
+        MidiBox box = MidiPlugin.Instance.midiBoxManager.getCachedMidiBoxatLocation(loc);
         if (box != null) {
+            if (MidiBox.isSign(block))
+            {
+                event.setCancelled(true);
+                return;
+            }
+
             box.expired = true;
 
             Block sign = box.getSign();
@@ -30,8 +42,8 @@ public class BlockBreakListener extends BlockListener {
                 sign.setType(Material.AIR); // destroy sign before it drops
 
             if (MidiPlugin.Instance.config.getConfigBoolean("settings.midibox.dropitem.value"))
-                event.getBlock().getWorld().dropItem(event.getBlock().getLocation(),
-                        new ItemStack(MidiPlugin.Instance.config.getConfigInteger("settings.midibox.createitem.value"), 1));
+                block.getWorld().dropItem(loc,
+                        new ItemStack(MidiPlugin.getConfig().getConfigInteger("settings.midibox.createitem.value"), 1));
         }
     }
 }

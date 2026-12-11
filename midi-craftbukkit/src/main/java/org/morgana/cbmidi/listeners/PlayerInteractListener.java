@@ -28,6 +28,8 @@ public class PlayerInteractListener extends PlayerListener {
         if (midiBox == null)
             return;
 
+        event.setUseItemInHand(Event.Result.DENY);
+        event.setUseInteractedBlock(Event.Result.DENY);
         event.setCancelled(true);
 
         if (!initialised) // dont want to accidentally start playing a song when waking up player

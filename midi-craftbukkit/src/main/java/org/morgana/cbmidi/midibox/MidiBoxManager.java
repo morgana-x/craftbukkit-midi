@@ -54,7 +54,7 @@ public class MidiBoxManager {
     public MidiBox getCachedMidiBoxatLocation(Location l)
     {
         Block b = l.getWorld().getBlockAt(l);
-        if (b.getType() == Material.WALL_SIGN && MidiPlayerSignCache.containsKey(l))
+        if ( (b.getState() instanceof Sign) && MidiPlayerSignCache.containsKey(l))
             return MidiPlayerSignCache.get(l);
 
         if (b.getType() == Material.NOTE_BLOCK && MidiPlayerCache.containsKey(l))
