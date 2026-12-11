@@ -71,8 +71,6 @@ public class MidiPlayer {
                 }
             }
         });
-
-        MidiPlugin.Instance.logger(Level.ALL, "Initialised player");
     }
 
     private void playNote(Player p, Instrument instrument, int note, int velocity)

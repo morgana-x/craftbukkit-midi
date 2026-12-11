@@ -325,8 +325,6 @@ public class MidiBox {
             return;
         }
 
-        MidiPlugin.log(Level.INFO, path.toString());
-
         if (!Files.exists(path) && !Files.exists(Paths.get( path.toString() + ".mid")))
             return;
 
