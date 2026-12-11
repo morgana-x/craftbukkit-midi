@@ -301,6 +301,7 @@ public class MidiBox {
         if (Playing())
         {
             buttons.get(playerCursorPos).Callback(p);
+            updateScreen();
             return;
         }
 
@@ -326,6 +327,7 @@ public class MidiBox {
 
             setCursorPos(0, 0);
             scrollTicks = 0;
+            updateScreen();
             return;
         }
 
@@ -344,11 +346,11 @@ public class MidiBox {
 
             playerCursorPos = 0;
             scrollTicks = 0;
+            updateScreen();
 
         } catch (Exception e) {
-            MidiPlugin.Instance.logger(Level.SEVERE, "ERROR LOADING SONG " + e.toString());
+            MidiPlugin.log(Level.SEVERE, "ERROR LOADING SONG " + e.toString());
         }
-
     }
 
 
@@ -516,6 +518,13 @@ public class MidiBox {
             MidiPlugin.log(Level.SEVERE, "Error setting up new midibox " + e.toString());
             return null;
         }
+    }
+
+    public void Dispose()
+    {
+        currentPlayer.Stop();
+        currentPlayer.dispose = true;
+        expired = true;
     }
 
 }

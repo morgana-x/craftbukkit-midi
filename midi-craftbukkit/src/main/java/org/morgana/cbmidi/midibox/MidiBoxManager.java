@@ -49,6 +49,8 @@ public class MidiBoxManager {
     {
         MidiPlayerCache.remove(b.block.getLocation());
         MidiPlayerSignCache.remove(b.cachedSignLocation);
+
+        b.Dispose();
     }
 
     public MidiBox getCachedMidiBoxatLocation(Location l)
