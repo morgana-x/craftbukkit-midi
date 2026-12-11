@@ -113,7 +113,7 @@ public class MidiPlugin extends JavaPlugin {
         for( Object f: files) {
             Path p = (Path)f;
 
-            if (Files.isDirectory(p) && showFolders) {
+            if (Files.isDirectory(p) && showFolders && !p.toString().endsWith("/..")) {
                 directories.add(p.getFileName().toString() + "/");
                 continue;
             }
