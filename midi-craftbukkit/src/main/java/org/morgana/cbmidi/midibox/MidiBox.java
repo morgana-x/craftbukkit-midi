@@ -522,8 +522,10 @@ public class MidiBox {
 
     public void Dispose()
     {
-        currentPlayer.Stop();
-        currentPlayer.dispose = true;
+        if (currentPlayer != null) {
+            currentPlayer.Stop();
+            currentPlayer.dispose = true;
+        }
         expired = true;
     }
 
