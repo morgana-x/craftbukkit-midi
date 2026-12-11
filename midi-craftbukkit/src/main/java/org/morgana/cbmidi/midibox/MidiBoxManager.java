@@ -1,13 +1,11 @@
 package org.morgana.cbmidi.midibox;
 
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Sign;
 import org.morgana.cbmidi.MidiPlugin;
-import org.morgana.cbmidi.midi.MidiPlayer;
 
 import java.util.HashMap;
 import java.util.Vector;
@@ -34,8 +32,10 @@ public class MidiBoxManager {
             }
         }
 
-        for (MidiBox p : expired)
+        for (MidiBox p : expired) {
+            p.setInactiveText();
             removeBox(p);
+        }
 
     }
 
@@ -82,35 +82,21 @@ public class MidiBoxManager {
 
         addBox(box);
 
-        box.updateScreen();
-
         return box;
     }
 
-    public MidiBox createMidiBox(Block b, BlockFace signFace)
+    public MidiBox createNewMidiBox(Block b, BlockFace signFace)
     {
-        if (signFace.ordinal() > 3)
-            return null;
+        MidiBox box;
 
-        if (b.getType() != Material.NOTE_BLOCK)
-            return null;
+        box = getOrCreateExistingMidiBox(b.getLocation());
+        if (box != null)
+            return box;
 
-        Block signBlock = b.getRelative(signFace);
-        signBlock.setType(Material.WALL_SIGN);
-
-        Sign state = (Sign)(signBlock.getState());
-
-        org.bukkit.material.Sign data = (org.bukkit.material.Sign)state.getData();
-        data.setFacingDirection(signFace);
-
-        state.setData(data);
-
-
-        state.setLine(0, MidiBox.MidiBoxIdentifier);
-        state.setLine(2, ChatColor.GREEN + "Click 2 Start!");
-
-        state.update();
-
-        return getOrCreateExistingMidiBox(b.getLocation());
+        box = MidiBox.SetupMidiBox(b, signFace);
+        if (box != null) {
+            addBox(box);
+        }
+        return box;
     }
 }

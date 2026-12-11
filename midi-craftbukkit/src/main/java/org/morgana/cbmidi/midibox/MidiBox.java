@@ -50,6 +50,9 @@ public class MidiBox {
 
         currentPath = MidiPlugin.Instance.getMidiFolder();
 
+        setInactiveText();
+        updateScreen();
+
         buttons.clear();
 
         buttons.add(new MidiBoxButton(){
@@ -175,22 +178,24 @@ public class MidiBox {
             for (int i = 0; i < 2 && i + cursorPos < midiFiles.size(); i++) {
                 String f = midiFiles.get(i + cursorPos);
 
-                result[1 + i] = (i == subCursorPos ? ChatColor.LIGHT_PURPLE + "> " : ChatColor.DARK_GREEN + "  ") + getScrolled(f, i, 11);
+                result[1 + i] = (i == subCursorPos ?
+                        MidiPlugin.getConfig().getConfigString("settings.midibox.theme.song_menu.colour_selected.value")+ "> " :
+                        MidiPlugin.getConfig().getConfigString("settings.midibox.theme.song_menu.colour_unselected.value") + "  ") + getScrolled(f, i, 11);
             }
 
             if (midiFiles.isEmpty())
-                result[1] = ChatColor.GRAY + "EMPTY DIR";
+                result[1] = MidiPlugin.getConfig().getConfigString("settings.midibox.theme.song_menu.colour_empty.value") + MidiPlugin.getConfig().getConfigString("settings.midibox.translation.empty_folder.value");
 
-            result[3] = ChatColor.GREEN.toString() + (cursorPos + subCursorPos + (midiFiles.isEmpty() ? 0 : 1) ) + ChatColor.RED + "/" + ChatColor.GREEN + midiFiles.size();
+            result[3] = MidiPlugin.getConfig().getConfigString("settings.midibox.theme.song_menu.colour_index.value") + (cursorPos + subCursorPos + (midiFiles.isEmpty() ? 0 : 1) ) + MidiPlugin.getConfig().getConfigString("settings.midibox.theme.song_menu.colour_divider.value") + "/" + MidiPlugin.getConfig().getConfigString("settings.midibox.theme.song_menu.colour_index.value") + midiFiles.size();
 
             return result;
 
         }
 
-        result[1] = ChatColor.GREEN + "Now Playing:";
+        result[1] = MidiPlugin.getConfig().getConfigString("settings.midibox.theme.playing_menu.colour_status.value") +  MidiPlugin.getConfig().getConfigString("settings.midibox.translation.now_playing.value");
 
 
-        result[2] = ChatColor.LIGHT_PURPLE + getScrolled(currentSongTitle, 0, 12);
+        result[2] = MidiPlugin.getConfig().getConfigString("settings.midibox.theme.playing_menu.colour_playing.value") + getScrolled(currentSongTitle, 0, 12);
 
         if (playerCursorPos >= buttons.size())
             playerCursorPos = 0;
@@ -201,9 +206,9 @@ public class MidiBox {
             String icon = buttons.get(i).GetIcon();
 
             if (playerCursorPos == i)
-                icon = ChatColor.GREEN + "[" + icon +"]" + ChatColor.BLACK;
+                icon = MidiPlugin.getConfig().getConfigString("settings.midibox.theme.playing_menu.colour_selected.value") + "[" + icon +"]";
             else
-                icon = ChatColor.DARK_GREEN + icon;
+                icon = MidiPlugin.getConfig().getConfigString("settings.midibox.theme.playing_menu.colour_unselected.value") + icon;
 
             result[3] = result[3] + icon + " ";
         }
@@ -464,6 +469,51 @@ public class MidiBox {
         cursorPos = page;
         subCursorPos = curs;
         validateCursor();
+    }
+
+    public void setInactiveText()
+    {
+        Block signBlock = getSign();
+        if (!isSign(signBlock))
+            return;
+
+        Sign state = (Sign) (signBlock.getState());
+
+        state.setLine(0, MidiBox.MidiBoxIdentifier);
+        state.setLine(2, MidiPlugin.Instance.config.getConfigString("settings.midibox.translation.click_start.value"));
+
+        state.update();
+    }
+
+
+    public static MidiBox SetupMidiBox(Block noteBlock, BlockFace signFace)
+    {
+        if (signFace.ordinal() > 3)
+            return null;
+
+        if (noteBlock.getType() != Material.NOTE_BLOCK)
+            return null;
+
+        try {
+            Block signBlock = noteBlock.getRelative(signFace);
+            signBlock.setType(Material.WALL_SIGN);
+
+            Sign state = (Sign)(signBlock.getState());
+
+            org.bukkit.material.Sign data = (org.bukkit.material.Sign) state.getData();
+            data.setFacingDirection(signFace);
+
+            state.setData(data);
+
+            state.update();
+
+            return new MidiBox(noteBlock);
+        }
+        catch (Exception e)
+        {
+            MidiPlugin.log(Level.SEVERE, "Error setting up new midibox " + e.toString());
+            return null;
+        }
     }
 
 }

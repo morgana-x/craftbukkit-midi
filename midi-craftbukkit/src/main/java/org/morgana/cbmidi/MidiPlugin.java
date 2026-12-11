@@ -148,4 +148,9 @@ public class MidiPlugin extends JavaPlugin {
     public void logger(Level level, String message) {
         Bukkit.getServer().getLogger().log(level, "[" + this.getDescription().getName() + "] " + message);
     }
+
+    public static MidiPluginConfig getConfig()
+    {
+        return Instance.config;
+    }
 }
