@@ -4,6 +4,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.NoteBlock;
 import org.bukkit.block.Sign;
+import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerListener;
@@ -88,8 +89,12 @@ public class PlayerInteractListener extends PlayerListener {
         if (midiBox != null) {
             if (clickedBlock.getState() instanceof Sign)
                 interactBox(event, midiBox, initialised);
-            else if (event.getAction() == Action.RIGHT_CLICK_BLOCK && clickedBlock.getState() instanceof NoteBlock)
-                event.setCancelled(true); // stop changing note block notes with right click
+            else if (clickedBlock.getState() instanceof NoteBlock) {
+                event.setUseInteractedBlock(Event.Result.DENY); // stop default interactions
+                if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+                    event.setUseItemInHand(Event.Result.ALLOW);
+                }
+            }
         }
         else
             createBox(event);
