@@ -46,7 +46,7 @@ public class MidiPlugin extends JavaPlugin {
         return getMidiFolder().resolve("uploads/");
     }
 
-    public Path getMidiUploadFolder(Player p) { return getMidiUploadFolder().resolve(p.getName()+"/");}
+    public Path getMidiUploadFolder(Player p) { return getMidiUploadFolder().resolve(p.getName().replace("/", "").replace("\\", "") +"/");}
 
     @Override
     public void onEnable() {
