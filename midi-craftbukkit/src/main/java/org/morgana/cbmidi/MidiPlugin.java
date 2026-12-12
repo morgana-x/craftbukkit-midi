@@ -1,18 +1,18 @@
 package org.morgana.cbmidi;
 
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.morgana.cbmidi.commands.MidiListExecutor;
-import org.morgana.cbmidi.commands.MidiPlayExecutor;
-import org.morgana.cbmidi.commands.MidiReloadExecutor;
+import org.morgana.cbmidi.commands.*;
 import org.morgana.cbmidi.listeners.BlockBreakListener;
 import org.morgana.cbmidi.listeners.BlockPhysicsListener;
 import org.morgana.cbmidi.listeners.PlayerInteractListener;
 import org.morgana.cbmidi.listeners.SignChangeListener;
 import org.morgana.cbmidi.midi.MidiManager;
 import org.morgana.cbmidi.midibox.MidiBoxManager;
+import org.morgana.cbmidi.midibox.MidiBoxUploadManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -29,20 +29,24 @@ public class MidiPlugin extends JavaPlugin {
 
     public static MidiPlugin Instance;
 
-
     ScheduledExecutorService boxScheduler = Executors.newSingleThreadScheduledExecutor();
     ScheduledExecutorService playScheduler = Executors.newSingleThreadScheduledExecutor();
+    ScheduledExecutorService downloadScheduler = Executors.newSingleThreadScheduledExecutor();
 
     public MidiManager midiManager;
     public MidiBoxManager midiBoxManager;
+    public MidiBoxUploadManager midiBoxUploadManager;
 
     public MidiPluginConfig config;
 
-    public Path getMidiFolder()
+    public Path getMidiFolder() { return getDataFolder().toPath().resolve("midi/"); }
+
+    public Path getMidiUploadFolder()
     {
-        return getDataFolder().toPath().resolve("midi/");
+        return getMidiFolder().resolve("uploads/");
     }
 
+    public Path getMidiUploadFolder(Player p) { return getMidiUploadFolder().resolve(p.getName()+"/");}
 
     @Override
     public void onEnable() {
@@ -70,8 +74,18 @@ public class MidiPlugin extends JavaPlugin {
             }
         }
 
+        if (!Files.isDirectory(getMidiUploadFolder())) {
+            try {
+                Files.createDirectory(getMidiUploadFolder());
+            } catch (IOException e) {
+                logger(Level.WARNING, "Failed to create upload folder at " + getMidiUploadFolder());
+                logger(Level.WARNING, e.toString());
+            }
+        }
+
         midiManager = new MidiManager();
         midiBoxManager = new MidiBoxManager();
+        midiBoxUploadManager = new MidiBoxUploadManager();
 
         PluginManager m = getServer().getPluginManager();
 
@@ -82,16 +96,20 @@ public class MidiPlugin extends JavaPlugin {
 
         boxScheduler.scheduleAtFixedRate(midiBoxManager::tick, 0, 1000, TimeUnit.MILLISECONDS);
         playScheduler.scheduleAtFixedRate(midiManager::tick, 0, 1, TimeUnit.MILLISECONDS);
+        downloadScheduler.scheduleAtFixedRate(midiBoxUploadManager::tick, 0, 50, TimeUnit.MILLISECONDS);
 
         getCommand("midilist").setExecutor(new MidiListExecutor());
         getCommand("midiplay").setExecutor(new MidiPlayExecutor());
         getCommand("midireload").setExecutor(new MidiReloadExecutor());
+        getCommand("midiupload").setExecutor(new MidiUploadExecutor());
+        getCommand("mididelete").setExecutor(new MidiDeleteExecutor());
     }
 
     @Override
     public void onDisable() {
         boxScheduler.close();
         playScheduler.close();
+        downloadScheduler.close();
     }
 
     public static List<String> getSongs(Path path, boolean showFolders)
@@ -114,7 +132,11 @@ public class MidiPlugin extends JavaPlugin {
             Path p = (Path)f;
 
             if (Files.isDirectory(p) && showFolders && !p.toString().endsWith("/..")) {
-                directories.add(p.getFileName().toString() + "/");
+                String folderName = p.getFileName().toString() + "/";
+                if (folderName.equals("uploads/") && path.equals(Instance.getMidiFolder()))
+                    directories.add(0, folderName);
+                else
+                    directories.add(folderName);
                 continue;
             }
 

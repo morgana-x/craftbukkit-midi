@@ -69,6 +69,15 @@ public class MidiPluginConfig extends Configuration {
         generateConfigOption("settings.midibox.theme.playing_menu.colour_status.value", ChatColor.GREEN.toString());
         generateConfigOption("settings.midibox.theme.playing_menu.colour_status.info", "Colour of the playing status like Now Playing:");
 
+        generateConfigOption("settings.midibox.upload.max_file_size.value", 1000000);
+        generateConfigOption("settings.midibox.upload.max_file_size.info", "Max number of bytes for uploaded midi files");
+
+        generateConfigOption("settings.midibox.upload.max_files.value", 10);
+        generateConfigOption("settings.midibox.upload.max_files.info", "Max number of uploaded midi files per user");
+
+        generateConfigOption("settings.midibox.upload.whitelisted_domains.value", "");
+        generateConfigOption("settings.midibox.upload.whitelisted_domains.info", "put whitelisted domains separated by a space like google.com bitmidi.com microsoft.com)");
+
     }
 
     public void generateConfigOption(String key, Object defaultValue) {
@@ -80,7 +89,6 @@ public class MidiPluginConfig extends Configuration {
         this.setProperty(key, value);
     }
 
-    //Getters Start
     public Object getConfigOption(String key) {
         return this.getProperty(key);
     }
@@ -89,11 +97,15 @@ public class MidiPluginConfig extends Configuration {
         return String.valueOf(getConfigOption(key));
     }
 
-    public Integer getConfigInteger(String key) {
+    public Integer getInt(String key) {
         return Integer.valueOf(getConfigString(key));
     }
 
-    public Boolean getConfigBoolean(String key) {
+    public Long getLong(String key) {
+        return Long.valueOf(getConfigString(key));
+    }
+
+    public Boolean getBool(String key) {
         return Boolean.valueOf(getConfigString(key));
     }
 }

@@ -24,9 +24,27 @@ commands:
       - "reloadmidi"
     description: "Reloads config"
     permission: "MidiAdmin"
+  midiupload:
+      aliases:
+        - "uploadmidi"
+        - "downloadmidi"
+        - "mididownload"
+        - "upmidi"
+      description: "Uploads a midi file to the user's upload folder"
+      permission: "MidiUpload"
+  mididelete:
+    aliases:
+      - "deletemidi"
+      - "delmidi"
+    description: "Deletes a midi fie from the user's upload folder"
+    permission: "MidiUpload"
+
 
 
 permissions:
   MidiAdmin:
     description: "Midi admin stuff"
+    default: op
+  MidiUpload:
+    description: "Allow uploading midi files to server"
     default: op

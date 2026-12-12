@@ -41,9 +41,9 @@ public class BlockBreakListener extends BlockListener {
             if (sign != null)
                 sign.setType(Material.AIR); // destroy sign before it drops
 
-            if (MidiPlugin.Instance.config.getConfigBoolean("settings.midibox.drop_item.value"))
+            if (MidiPlugin.Instance.config.getBool("settings.midibox.drop_item.value"))
                 block.getWorld().dropItem(loc,
-                        new ItemStack(MidiPlugin.getConfig().getConfigInteger("settings.midibox.create_item.value"), 1));
+                        new ItemStack(MidiPlugin.getConfig().getInt("settings.midibox.create_item.value"), 1));
         }
     }
 }

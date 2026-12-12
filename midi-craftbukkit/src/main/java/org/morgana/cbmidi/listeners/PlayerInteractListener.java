@@ -54,7 +54,7 @@ public class PlayerInteractListener extends PlayerListener {
             return;
 
 
-        if (stack.getType().getId() != MidiPlugin.Instance.config.getConfigInteger("settings.midibox.createitem.value")
+        if (stack.getType().getId() != MidiPlugin.Instance.config.getInt("settings.midibox.create_item.value")
                 || stack.getAmount() <= 0)
             return;
 
@@ -73,7 +73,7 @@ public class PlayerInteractListener extends PlayerListener {
         if (event.isCancelled())
             return;
 
-        if (!MidiPlugin.Instance.config.getConfigBoolean("settings.midibox.enabled.value"))
+        if (!MidiPlugin.Instance.config.getBool("settings.midibox.enabled.value"))
             return;
 
         Block clickedBlock = event.getClickedBlock();

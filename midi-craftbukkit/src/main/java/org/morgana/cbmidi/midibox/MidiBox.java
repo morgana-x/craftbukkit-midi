@@ -229,7 +229,7 @@ public class MidiBox {
 
     boolean hasExpired()
     {
-        return expired || ( System.currentTimeMillis() - lastUsed > MidiPlugin.Instance.config.getConfigInteger("settings.midibox.inactive_time.value") &&
+        return expired || ( System.currentTimeMillis() - lastUsed > MidiPlugin.Instance.config.getInt("settings.midibox.inactive_time.value") &&
                         (currentPlayer == null || !currentPlayer.isPlaying() || (currentPlayer.isPlaying() && !anyoneInRange(50))));
     }
 
@@ -315,8 +315,9 @@ public class MidiBox {
         Path path = currentPath.resolve(currentSongTitle);
 
         if (Files.isDirectory(path)) {
-            if (currentSongTitle.equals("../"))
+            if (currentSongTitle.equals("../") && !currentPath.equals(MidiPlugin.Instance.getMidiFolder())) {
                 currentPath = currentPath.getParent();
+            }
             else
                 currentPath = path;
 
