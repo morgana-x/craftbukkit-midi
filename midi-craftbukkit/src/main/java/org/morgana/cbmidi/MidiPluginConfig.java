@@ -24,14 +24,14 @@ public class MidiPluginConfig extends Configuration {
         generateConfigOption("settings.midibox.enabled.value", true);
         generateConfigOption("settings.midibox.enabled.info", "Whether the creation of midiboxes should be enabled");
 
-        generateConfigOption("settings.midibox.createitem.value", Material.DIAMOND.getId());
-        generateConfigOption("settings.midibox.createitem.info", "Item that you right click a note block with to make a midi mbox");
+        generateConfigOption("settings.midibox.create_item.value", Material.DIAMOND.getId());
+        generateConfigOption("settings.midibox.create_item.info", "Item that you right click a note block with to make a midi mbox");
 
-        generateConfigOption("settings.midibox.dropitem.value", true);
-        generateConfigOption("settings.midibox.dropitem.info", "Drop the item used to make the box on destruction");
+        generateConfigOption("settings.midibox.drop_item.value", true);
+        generateConfigOption("settings.midibox.drop_item.info", "Drop the item used to make the box on destruction");
 
-        generateConfigOption("settings.midibox.inactivetime.value", 300000);
-        generateConfigOption("settings.midibox.inactivetime.info", "Amount of milliseconds of inactivity (no input or song currently playing) before the player is unloaded from cache");
+        generateConfigOption("settings.midibox.inactive_time.value", 300000);
+        generateConfigOption("settings.midibox.inactive_time.info", "Amount of milliseconds of inactivity (no input or song currently playing) before the player is unloaded from cache");
 
         generateConfigOption("settings.midibox.translation.click_start.value", ChatColor.GREEN + "Click to play");
         generateConfigOption("settings.midibox.translation.click_start.info", "Message that shows on an inactive MidiBox");
@@ -91,14 +91,6 @@ public class MidiPluginConfig extends Configuration {
 
     public Integer getConfigInteger(String key) {
         return Integer.valueOf(getConfigString(key));
-    }
-
-    public Long getConfigLong(String key) {
-        return Long.valueOf(getConfigString(key));
-    }
-
-    public Double getConfigDouble(String key) {
-        return Double.valueOf(getConfigString(key));
     }
 
     public Boolean getConfigBoolean(String key) {

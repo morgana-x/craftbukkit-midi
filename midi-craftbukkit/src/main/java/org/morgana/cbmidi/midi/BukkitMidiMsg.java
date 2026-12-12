@@ -13,10 +13,4 @@ public class BukkitMidiMsg {
         message = m;
         instrument = i;
     }
-
-    public BukkitMidiMsg(MidiMessage m)
-    {
-        message = m;
-        instrument = Instrument.PIANO;
-    }
 }

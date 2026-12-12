@@ -157,11 +157,6 @@ public class MidiBox {
         return result;
     }
 
-    String getScrolled(String text, int offset)
-    {
-        return getScrolled(text, offset, 15);
-    }
-
     String[] genScreen()
     {
         String[] result = new String[4];
@@ -234,8 +229,8 @@ public class MidiBox {
 
     boolean hasExpired()
     {
-        return expired || ( System.currentTimeMillis() - lastUsed > MidiPlugin.Instance.config.getConfigInteger("settings.midibox.inactivetime.value") &&
-                        (currentPlayer == null || (!currentPlayer.isPlaying() || (currentPlayer.isPlaying() && currentPlayer.isLooped() && !anyoneInRange(50)))));
+        return expired || ( System.currentTimeMillis() - lastUsed > MidiPlugin.Instance.config.getConfigInteger("settings.midibox.inactive_time.value") &&
+                        (currentPlayer == null || !currentPlayer.isPlaying() || (currentPlayer.isPlaying() && !anyoneInRange(50))));
     }
 
     private long lastUsed = System.currentTimeMillis();
@@ -308,7 +303,7 @@ public class MidiBox {
         List<String> songs = getSongs();
         if (songs.isEmpty())
         {
-            setCursorPos(0, 0);
+            resetCursorPos();
             return;
         }
 
@@ -325,7 +320,7 @@ public class MidiBox {
             else
                 currentPath = path;
 
-            setCursorPos(0, 0);
+            resetCursorPos();
             scrollTicks = 0;
             updateScreen();
             return;
@@ -375,10 +370,7 @@ public class MidiBox {
 
         Sign signState = (Sign)s.getState();
 
-        if (!signState.getLine(0).trim().equals(MidiBoxIdentifier))
-            return false;
-
-        return true;
+        return signState.getLine(0).trim().equals(MidiBoxIdentifier);
     }
 
     public static boolean isSign(Block b)
@@ -465,10 +457,10 @@ public class MidiBox {
         }
     }
 
-    void setCursorPos(int page, int curs)
+    void resetCursorPos()
     {
-        cursorPos = page;
-        subCursorPos = curs;
+        cursorPos = 0;
+        subCursorPos = 0;
         validateCursor();
     }
 
