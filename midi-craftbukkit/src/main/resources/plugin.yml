@@ -18,7 +18,7 @@ commands:
     aliases:
       - "listmidi"
     description: "Lists midi files in the midi folder"
-    permission: "MidiAdmin"
+    permission: "MidiUpload"
   midireload:
     aliases:
       - "reloadmidi"
@@ -39,12 +39,10 @@ commands:
     description: "Deletes a midi fie from the user's upload folder"
     permission: "MidiUpload"
 
-
-
 permissions:
   MidiAdmin:
     description: "Midi admin stuff"
     default: op
   MidiUpload:
-    description: "Allow uploading midi files to server"
+    description: "Allow downloading midi files to server"
     default: op
