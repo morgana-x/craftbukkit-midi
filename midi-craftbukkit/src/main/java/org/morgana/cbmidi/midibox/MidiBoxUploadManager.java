@@ -118,7 +118,7 @@ public class MidiBoxUploadManager {
             long maxFiles = MidiPlugin.getConfig().getLong("settings.midibox.upload.max_files.value");
             if (numFiles >= maxFiles)
             {
-                p.sendMessage(ChatColor.RED + "Max limit of uploaded files reached " + numFiles + " > " + maxFiles );
+                p.sendMessage(ChatColor.RED + "Max limit of uploaded files reached " + numFiles + " >= " + maxFiles );
                 return;
             }
         }
