@@ -38,6 +38,12 @@ commands:
       - "delmidi"
     description: "Deletes a midi fie from the user's upload folder"
     permission: "MidiUpload"
+  midirename:
+    aliases:
+      - "renamemidi"
+      - "rnmidi"
+    description: "Renames a midi fie from the user's upload folder"
+    permission: "MidiUpload"
 
 permissions:
   MidiAdmin:

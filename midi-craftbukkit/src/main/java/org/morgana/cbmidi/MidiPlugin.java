@@ -103,6 +103,7 @@ public class MidiPlugin extends JavaPlugin {
         getCommand("midireload").setExecutor(new MidiReloadExecutor());
         getCommand("midiupload").setExecutor(new MidiUploadExecutor());
         getCommand("mididelete").setExecutor(new MidiDeleteExecutor());
+        getCommand("midirename").setExecutor(new MidiRenameExecutor());
     }
 
     @Override

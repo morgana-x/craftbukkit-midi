@@ -149,7 +149,7 @@ public class MidiBox {
         String result = "";
 
         for (int i = scrollTicks; i < maxSize + scrollTicks; i++)
-            result = result + repeatText.charAt(i % repeatText.length());
+            result = result + repeatText.charAt((i + offset) % repeatText.length());
 
         if (dir)
             result = result.substring(0, result.length()-1) + "/";
@@ -259,7 +259,8 @@ public class MidiBox {
             screen[i] = screen[i] != null ?  screen[i].substring(0, Math.min(screen[i].length(), 15)) : "";
 
         scrollTicks++;
-        if (scrollTicks >= 64)
+
+        if (scrollTicks > 128)
             scrollTicks = 0;
 
         Packet signPacket = new Packet130UpdateSign(l.getBlockX(), l.getBlockY(), l.getBlockZ(), screen);

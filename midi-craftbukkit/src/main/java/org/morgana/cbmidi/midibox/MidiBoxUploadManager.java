@@ -28,12 +28,12 @@ public class MidiBoxUploadManager {
         }
     }
 
-    public static void DeleteFile(int index, Player p)
+    public static String GetFileFromIndex(int index, Player p)
     {
         if (index < 0)
         {
             p.sendMessage(ChatColor.RED + "Index must be >= 0!");
-            return;
+            return null;
         }
 
         Object[] files = new Object[0];
@@ -46,21 +46,99 @@ public class MidiBoxUploadManager {
         if (files.length == 0)
         {
             p.sendMessage(ChatColor.RED + "You don't have any uploads");
-            return;
+            return null;
         }
 
         if (index >= files.length)
         {
             p.sendMessage(ChatColor.RED + "Index too high! " + index + " > " + files.length);
+            return null;
+        }
+
+        String fileName = ((Path)files[index]).getFileName().toString();
+        fileName = fileName.replace("/", "").replace("\\", "");
+
+        return fileName;
+    }
+
+
+    public static void DeleteFile(int index, Player p)
+    {
+
+        String fileName = GetFileFromIndex(index, p);
+
+        if (fileName != null)
+            DeleteFile(fileName, p);
+    }
+
+    public static void RenameFile(int index, String newName, Player p)
+    {
+
+        String fileName = GetFileFromIndex(index, p);
+
+        if (fileName != null)
+            RenameFile(fileName, newName, p);
+    }
+
+    public static void RenameFile(String fileName, String newName, Player p)
+    {
+        if (!fileName.endsWith(".mid"))
+            fileName += ".mid";
+
+        fileName = validateFileName(fileName, p);
+        if (fileName == null)
+            return;
+
+        Path filePath = MidiPlugin.Instance.getMidiUploadFolder(p).resolve(fileName);
+
+        if (!Files.exists(filePath))
+        {
+            p.sendMessage(ChatColor.RED + "No such file " + fileName + " in your uploads folder!");
             return;
         }
 
-        DeleteFile( ((Path)files[index]).getFileName().toString(), p);
+        if (!newName.endsWith(".mid"))
+            newName += ".mid";
+        newName = validateFileName(newName, p);
+
+        if (newName == null)
+            return;
+
+        newName = newName.trim();
+
+        if (newName.equals(fileName))
+        {
+            p.sendMessage(ChatColor.RED + "Why are you renaming it to the same name!?!?!");
+            return;
+        }
+
+        Path newFilePath = MidiPlugin.Instance.getMidiUploadFolder(p).resolve(newName);
+
+        if (Files.exists(newFilePath))
+        {
+            p.sendMessage(ChatColor.RED + "File \"" +ChatColor.LIGHT_PURPLE + newName + ChatColor.RED + "\" already exists!");
+            return;
+        }
+
+        try {
+            Files.move(filePath, newFilePath);
+            p.sendMessage(ChatColor.GREEN.toString() + "Renamed " + ChatColor.LIGHT_PURPLE + fileName + ChatColor.GREEN +  " to " + ChatColor.LIGHT_PURPLE + newFilePath.getFileName());
+        }
+        catch (IOException e)
+        {
+            p.sendMessage(ChatColor.RED + "Failed to rename " + fileName + " IO ERROR");
+            MidiPlugin.log(Level.SEVERE, e.toString());
+        }
     }
 
     public static void DeleteFile(String fileName, Player p)
     {
-        fileName = fileName.replace("/", "").replace("\\", "");
+        if (!fileName.endsWith(".mid"))
+            fileName += ".mid";
+
+        fileName = validateFileName(fileName, p);
+        if (fileName == null)
+            return;
 
         Path filePath = MidiPlugin.Instance.getMidiUploadFolder(p).resolve(fileName);
         if (!Files.exists(filePath))
@@ -177,6 +255,30 @@ public class MidiBoxUploadManager {
         return false;
     }
 
+
+    static String validateFileName(String fileName, Player player)
+    {
+        if (fileName.isEmpty() || !fileName.toLowerCase().endsWith(".mid"))
+        {
+            player.sendMessage(ChatColor.RED + "Invalid midi file name " + fileName);
+            return null;
+        }
+
+        if (fileName.length() > 128)
+        {
+            player.sendMessage(ChatColor.RED + "File name too large > 128 chars");
+            return null;
+        }
+
+        if (!System.getProperty("os.name").contains("Windows")) {
+            fileName = fileName.replace(" ", "");
+        }
+
+        fileName = fileName.replace("/", "").replace("\\", "");
+
+        return fileName;
+    }
+
     static Path validateFile(URL url, Player player)
     {
         if (url == null)
@@ -192,19 +294,11 @@ public class MidiBoxUploadManager {
             return null;
         }
 
-        String fileName = urlPath.substring(urlPath.lastIndexOf('/')).replace("\\", "").replace("/", "");
-
-        if (fileName.isEmpty() || !fileName.toLowerCase().endsWith(".mid"))
-        {
-            player.sendMessage(ChatColor.RED + "Invalid midi file name " + fileName);
+        String fileName = validateFileName(urlPath.substring(urlPath.lastIndexOf('/')), player);
+        if (fileName == null)
             return null;
-        }
 
-        if (fileName.length() > 128)
-        {
-            player.sendMessage(ChatColor.RED + "File name too large > 128 chars");
-            return null;
-        }
+
 
         Path uploadFolder = MidiPlugin.Instance.getMidiUploadFolder(player);
 
