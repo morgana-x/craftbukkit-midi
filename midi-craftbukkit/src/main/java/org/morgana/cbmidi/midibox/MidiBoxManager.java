@@ -33,8 +33,21 @@ public class MidiBoxManager {
         }
 
         for (MidiBox p : expired) {
-            p.setInactiveText();
-            removeBox(p);
+            try {
+                p.setInactiveText();
+            }
+            catch (Exception e)
+            {
+                MidiPlugin.log(Level.SEVERE, "Error setting inactive text " + e.toString());
+            }
+
+            try {
+                removeBox(p);
+            }
+            catch (Exception e)
+            {
+                MidiPlugin.log(Level.SEVERE, "Error removing cached box " + e.toString());
+            }
         }
 
     }

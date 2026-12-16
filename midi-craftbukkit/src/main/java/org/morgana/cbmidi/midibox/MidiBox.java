@@ -148,8 +148,8 @@ public class MidiBox {
 
         String result = "";
 
-        for (int i = scrollTicks; i < maxSize + scrollTicks; i++)
-            result = result + repeatText.charAt((i + offset) % repeatText.length());
+        for (int i = 0; i < maxSize; i++)
+            result = result + repeatText.charAt((i + scrollTicks + offset) % repeatText.length());
 
         if (dir)
             result = result.substring(0, result.length()-1) + "/";
@@ -237,6 +237,8 @@ public class MidiBox {
 
     public void updateScreen()
     {
+        if (expired)
+            return;
 
         if (block == null || block.getType() != Material.NOTE_BLOCK) {
             expired = true;
@@ -273,7 +275,12 @@ public class MidiBox {
 
     public void RightClick(Player p)
     {
-        lastUsed = System.currentTimeMillis();
+        long now = System.currentTimeMillis();
+
+        if (now - lastUsed < 10)
+            return;
+
+        lastUsed = now;
 
         if (Playing()) {
             playerCursorPos = playerCursorPos + 1;
@@ -292,7 +299,12 @@ public class MidiBox {
 
     public void LeftClick(Player p)
     {
-        lastUsed = System.currentTimeMillis();
+        long now = System.currentTimeMillis();
+
+        if (now - lastUsed < 10)
+            return;
+
+        lastUsed = now;
 
         if (Playing())
         {
