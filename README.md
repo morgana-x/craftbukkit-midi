@@ -1,33 +1,33 @@
-# b1.7.3 CB 1060 Midi player
+## Midibox CraftBukkit 1060
+Allows you to create a MidiBoxes from noteblocks
 
-Adds the midi box as well as some midi playing utilities
+## usage
+Make a MidiBox by right clicking a noteblock with a Diamond
 
+Right click the box's sign to change selection, Left click to select
+## config
+Put your midi files inside the generated `plugins\MidiPlayer\midi` folder<br>
+Supports sub directories
 
-midi files go in `plugins/MidiPlayer/midi` (supports sub folder navigation)
+Configuration: `plugins\MidiPlayer\config.yml`
 
-config `plugins/MidiPlayer/config.yml`
+## notes
+Obviously being b1.7.3, the range of sounds possible is quite limited, basic piano, guitar and drum support
 
-Adds permission `MidiAdmin` required to use midi commands below
-- `playmidi`
-- `reloadmidi` (config)
+## upload commands
+Uploading is restricted to the MidiUpload permission, OP+ by default
 
-Adds permission `MidiUpload` required to use midi commands below (Operator+ by default)
-- `listmidi` (only affects user's folder)
-- `deletemidi` (only affects user's folder)
-- `uploadmidi` (only affects user's folder)
+See configurable limits (max size, max files etc) in `plugins\MidiPlayer\config.yml`
 
+Would reccomend only allowing Staff or Donators using this for storage and security reasons (though, commands are secured and verified so as to not allow abuse)
 
-## How to use
-Right click a noteblock with a diamond (or whatever item you've configured in config.yml) to create a MidiBox (tm)
+Each user gets their own upload folder in `midi\uploads\player_name\` (created on upload)
 
-Midiboxes save over restarts etc and are simply tracked by top line of the sign being an  identifier, and attached impossibly to a noteblock (creating signs with the identifier is restricted)
+commands:
+```
+midiupload URL - uploads a midi file by url
+midilist [page optional] - lists uploads, paged
+midirename (index/filename) (newname) - renames file from A to B
+mididelete (index/filename) - Deletes uploaded midi file
+```
 
-Right click the sign to move the cursor, Left click to select
-
-
-## Upload stuff
-See config.yml for domain whitelisting, limits and restrictions etc
-
-Only ranks with the MidiUpload permission can upload / delete midi files
-
-Each user that uploads gets their own folder in midi/uploads/X
